@@ -56,3 +56,15 @@ Each aggregate hashes its canonical window declaration and exact sorted syntheti
 ```
 
 This writes 108 labelled synthetic flight records, nine daily observations, quality diagnostics and the feature handoff to a new private directory. Nothing is imported into the dashboard database; no model is fitted/evaluated. Focused checks: `python -m unittest tests.test_workload_aggregation tests.test_workload_features -v`.
+
+## Chronological baseline rehearsal
+
+`ml.workload_backtest` evaluates three fixed references: count two days earlier, count on the same weekday last week, and mean of closed days 2–8. It uses explicit synthetic daily aggregates only. There is no learned model, hyperparameter search, winner selection or real holdout claim. The deterministic 42-day fixture has 20 development and 14 later test requests. These names describe synthetic chronological cohorts, not untouched airline evidence. The fixture has invented UTC windows and publication latency.
+
+All references use the same eligible rows. Incomplete history, missing/incomplete target, mismatched target window or labels not yet available at scoring are recorded as skipped. Each request's features are built independently at issue time; the scorer separately binds target and feature hashes. It reports MAE, RMSE, signed bias (`predicted - actual`) and WAPE as a fraction; zero actual totals yield null WAPE. Empty cohorts have null metrics, with requested/scored/skipped counts retained. It refuses duplicate requests, mixed real/synthetic data and absent chronological cohorts.
+
+```powershell
+.\.venv\Scripts\python.exe -m ml.workload_backtest --synthetic-fixture --output .local/NEW_BASELINE_REHEARSAL
+```
+
+The command writes a new private fixture and evaluation, never replaces existing output and never opens model/database/June evaluation files. Focused checks: `python -m unittest tests.test_workload_backtest tests.test_workload_aggregation tests.test_workload_features -v`. Real forecasting still requires agreed objective, governed input availability, a preregistered real chronological protocol, representative cohorts and uncertainty analysis; these synthetic errors are not evidence of real forecast accuracy.
