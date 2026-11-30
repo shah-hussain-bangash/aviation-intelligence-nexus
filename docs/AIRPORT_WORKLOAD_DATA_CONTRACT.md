@@ -85,6 +85,8 @@ Counts cover the selected archive's reported-carrier subset, not every airport m
 
 Focused checks: `python -m unittest tests.test_workload_intake tests.test_workload_backtest tests.test_workload_aggregation tests.test_workload_features -v`. Current adapter execution evidence is synthetic; real archive execution waits for a reviewed airport calendar and source-purpose decision.
 
+Subsequent execution: the [January JFK research record](JFK_WORKLOAD_RESEARCH.md) documents one actual retained public archive run, using a separately recorded engineering mapping/purpose decision. That inference remains unqualified for operational use. Its real-data counts and publication-latency finding do not change the synthetic baseline results into real forecast evidence.
+
 ## Pinned timezone calendar generation
 
 `pipelines.workload_calendar` generates the intake calendar from an explicitly supplied mapping JSON and exact TZif binary bytes. It uses [Python's file-based ZoneInfo constructor](https://docs.python.org/3/library/zoneinfo.html#zoneinfo.ZoneInfo.from_file), avoiding implicit host timezone lookup or cache changes. [IANA maintains the timezone rules](https://www.iana.org/time-zones); those rules do not by themselves authenticate an airport-to-zone mapping.
