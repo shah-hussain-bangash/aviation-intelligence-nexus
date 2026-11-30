@@ -48,6 +48,7 @@ from services.api.segments import load_segments
 from services.api.data_quality import load_quality
 from services.api.intake_overview import load_overview
 from services.api.batch_lineage import load_lineage
+from services.api.workload import load_workload
 from services.api.request_context import install_request_context
 from services.api.diagnostics import load_diagnostics
 from services.api.thresholds import load_thresholds
@@ -800,6 +801,14 @@ def create_app(database: Path | None = None, model_directory: Path | None = None
         try: return load_lineage(database.parent,request.state.user['role'])
         except (OSError,ValueError,TypeError,KeyError,OverflowError,RecursionError):
             return JSONResponse(status_code=503,content={'error':'batch_lineage_unavailable'})
+
+    @app.get('/api/v1/research/workload')
+    def workload(request: Request):
+        if request.query_params:
+            return JSONResponse(status_code=422,content={'error':'query_not_allowed'})
+        try: return load_workload(database.parent,request.state.user['role'])
+        except (OSError,ValueError,TypeError,KeyError,OverflowError,RecursionError):
+            return JSONResponse(status_code=503,content={'error':'workload_evidence_unavailable'})
 
     @app.get('/api/v1/research/intake-overview')
     def intake_overview(request: Request):
