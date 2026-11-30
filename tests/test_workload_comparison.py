@@ -13,6 +13,7 @@ from tests.test_workload_profile import fixture
 
 def month_fixture(period, completed=10, delayed=1):
     view = fixture(); view['period'] = period; year, month = map(int, period.split('-'))
+    view['available_at_utc'] = '2026-11-30T10:00:00Z'
     view['source'].update(archive_sha256=f'{month:064x}',
         declared_source_url=f'https://transtats.bts.gov/PREZIP/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_{year}_{month}.zip')
     view['daily'] = [{'service_date': f'{period}-{index:02d}', 'reported_records': completed,

@@ -49,6 +49,7 @@ from services.api.data_quality import load_quality
 from services.api.intake_overview import load_overview
 from services.api.batch_lineage import load_lineage
 from services.api.workload import load_workload, load_profile as load_workload_profile
+from services.api.workload_comparison import load_comparison as load_workload_comparison
 from services.api.request_context import install_request_context
 from services.api.diagnostics import load_diagnostics
 from services.api.thresholds import load_thresholds
@@ -817,6 +818,14 @@ def create_app(database: Path | None = None, model_directory: Path | None = None
         try: return load_workload_profile(database.parent,request.state.user['role'])
         except (OSError,ValueError,TypeError,KeyError,OverflowError,RecursionError):
             return JSONResponse(status_code=503,content={'error':'workload_profile_unavailable'})
+
+    @app.get('/api/v1/research/workload-monthly-comparison')
+    def workload_monthly_comparison(request: Request):
+        if request.query_params:
+            return JSONResponse(status_code=422,content={'error':'query_not_allowed'})
+        try: return load_workload_comparison(database.parent,request.state.user['role'])
+        except (OSError,ValueError,TypeError,KeyError,OverflowError,RecursionError):
+            return JSONResponse(status_code=503,content={'error':'workload_comparison_unavailable'})
 
     @app.get('/api/v1/research/intake-overview')
     def intake_overview(request: Request):
