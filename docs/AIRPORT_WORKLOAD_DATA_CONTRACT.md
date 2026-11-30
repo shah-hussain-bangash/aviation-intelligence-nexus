@@ -84,3 +84,17 @@ The output retains private `research.sqlite3`, exact `receipt.json`/`calendar.js
 Counts cover the selected archive's reported-carrier subset, not every airport movement or staffing demand. Identical duplicate flights count once, cancelled/diverted flights are excluded, and missing completed-flight departure delays make that day incomplete. Zero rows mean an empty day in this fully read archive subset, not proof that the airport had no flights. The accepted receipt remains unsigned; source rights, calendar authority and operational coverage are unverified. No original model or consumed evaluation is opened or retrained. A failed preparation may retain its new partial private directory for inspection; it is not published into the dashboard.
 
 Focused checks: `python -m unittest tests.test_workload_intake tests.test_workload_backtest tests.test_workload_aggregation tests.test_workload_features -v`. Current adapter execution evidence is synthetic; real archive execution waits for a reviewed airport calendar and source-purpose decision.
+
+## Pinned timezone calendar generation
+
+`pipelines.workload_calendar` generates the intake calendar from an explicitly supplied mapping JSON and exact TZif binary bytes. It uses [Python's file-based ZoneInfo constructor](https://docs.python.org/3/library/zoneinfo.html#zoneinfo.ZoneInfo.from_file), avoiding implicit host timezone lookup or cache changes. [IANA maintains the timezone rules](https://www.iana.org/time-zones); those rules do not by themselves authenticate an airport-to-zone mapping.
+
+The mapping must contain exactly `format: ain-airport-timezone-v1`, `data_kind`, `airport`, `timezone`, `source_ref` and `source_sha256`. The caller separately pins the actual mapping file and TZif file. Both scopes remain labelled; historical scope is a declaration, not approval. The generator retains exact input snapshots, `generation.json` with canonical evidence, and an intake-compatible `calendar.json`. The calendar's source hash binds that generation evidence, while the intake command pins the calendar file bytes separately.
+
+```powershell
+.\.venv\Scripts\python.exe -m pipelines.workload_calendar --mapping .local/airport-zone.json --mapping-sha256 MAPPING_FILE_SHA256 --tzif .local/zone.tzif --tzif-sha256 TZIF_FILE_SHA256 --period 2025-01 --output .local/NEW_GENERATED_CALENDAR
+```
+
+Each local midnight must round-trip uniquely through UTC. Ambiguous/nonexistent midnight, noncontiguous days and day lengths outside 23–25 hours are refused for review. Normal seasonal offset transitions produce 23/25-hour days. Inputs are bounded; TZif leap-second variants and oversized header counts are refused. Supported periods are 1900–2099. The TZif key is a declared label; a valid file and matching checksum do not prove its publisher, release version or agreement with that label. Mapping authority and TZif authentication remain false until independently reviewed. No download, flight import, machine-clock change or system timezone change is performed.
+
+Portable tests use constructed **synthetic TZif rules**, including spring/autumn and midnight edge cases; they do not require host tzdata. Focused checks: `python -m unittest tests.test_workload_calendar tests.test_workload_intake tests.test_workload_backtest tests.test_workload_aggregation tests.test_workload_features -v`.
