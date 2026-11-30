@@ -12,7 +12,17 @@ The endpoint never opens a flight database, scans an archive, imports data, fits
 
 The exporter verifies the explicit workload file pin, accepted receipt structure, literal receipt/calendar hashes, import-count reconciliation, full ordered monthly calendar, every daily source hash and matching quality diagnostics. It writes only bounded escaped JSON at `workload-dashboard/snapshot.json` in a **new** private state directory. It copies no research SQLite file or raw archive. Existing state is refused. Snapshot creation is not an application or Docker deployment.
 
-The service loads only the fixed snapshot beside its selected database; HTTP callers cannot choose paths or source batches. No new Docker mount is introduced. A later authorized deployment must explicitly provision the reviewed metadata in its selected state; this increment does not update the live dashboard on port 8090. The dashboard screen is not implemented in this increment.
+The service loads only the fixed snapshot beside its selected database; HTTP callers cannot choose paths or source batches. No new Docker mount is introduced. A later authorized deployment must explicitly provision the reviewed metadata in its selected state; this increment does not update the live dashboard on port 8090.
+
+## Dashboard card
+
+The connected-research section now mounts **Departure delay workload** for signed-in users, with a toolbar link. It displays labelled monthly totals, daily observed-count bars, a scrollable exact-count/coverage table and source identities. Administrators can expand the full receipt/calendar; other roles cannot. Displayed JSON can be exported only after a successful load. Old results and export state are cleared before refresh, on session change/sign-out, and after failure; stale requests cannot restore a previous role's result. An unexpected admin payload received for a non-admin session is withheld entirely. Abort timers belong to their own request.
+
+Historical and synthetic scope remain distinct. Missing completed-flight delays retain incomplete coverage and observed counts are not imputed. The card explicitly says this is not a forecast and explains source-subset and publication/observation-time limits. Keyboard-visible focus, accessible chart descriptions and exact table values accompany the visual bars. Card-local colors and type sizes remain readable within the existing theme; layout rules stack controls and KPI columns at smaller widths. Actual browser/viewport qualification must be recorded separately from source/render tests.
+
+Rendering and mock-DOM lifecycle checks: `node --test tests/test_workload_view.mjs`. The synthetic presentation preview is separate from the original user's signed-in dashboard and does not qualify its account/browser journey. No live deployment is updated by this source change.
+
+Visual verification status for this increment: the synthetic preview served successfully on an isolated loopback port, but computer-use browser initialization failed with Windows `CreateProcessWithLogonW` error 32. No screenshot or real viewport measurement was obtained. Responsive rules and accessible markup are implemented and source-tested; actual desktop/mobile, theme, keyboard/screen-reader and original-session browser qualification remain open. The owned preview is stopped after checks.
 
 These artifacts are unsigned content-consistency evidence. An attacker able to rewrite all source claims can forge matching checksums. Mapping authority, source rights and receipt authentication remain unqualified. The metadata API links a recorded result to its declared exact intake evidence, not to a newly authenticated publisher or live inventory.
 
