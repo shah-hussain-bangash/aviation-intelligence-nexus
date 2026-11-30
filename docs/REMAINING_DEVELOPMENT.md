@@ -4,6 +4,8 @@ This is a current development plan, not production acceptance. The older complet
 
 The [seven-phase delivery programme](SEVEN_PHASE_DELIVERY_PLAN.md) now defines the implementation sequence, exit evidence and external dependencies. Phase 1's [whole-journey human handoff](JOURNEY_ACCEPTANCE.md) is implemented with exact retained prediction/Q&A/agent/synthetic-proposal/outcome snapshots and blank component ratings. It does not substitute for genuine human assessment or an original-account browser journey; phases are not marked complete by this preparation.
 
+Phase 2 preparation now includes a [daily origin-workload data contract](AIRPORT_WORKLOAD_DATA_CONTRACT.md): explicit publication/closure timestamps, point-in-time historical lags, missingness and naive count references, with a synthetic-only CLI. The provisional objective, source rights, genuine availability metadata, real-data adapter and empirical forecasting still require work. The existing model and consumed June evaluation are untouched.
+
 | Priority / phase | Present locally | Remaining deliverable / exit evidence |
 | --- | --- | --- |
 | 1. Connected research workflow — started | Saved historical predictions, evidence, agent runs and synthetic optimization; opt-in research-case API, gateway and dashboard with notes/closing outcomes and version-bound retained Q&A, owned reviewed-agent and synthetic gate-proposal snapshots | Paired local case backup/restore and optional authenticated encryption are implemented with synthetic checks; off-host/key recovery and retention remain open. Next: demonstrate one combined owner-authorized journey, recorded reviews, useful outcome and dependency failures. Separate attachment checks do not qualify the entire journey. |

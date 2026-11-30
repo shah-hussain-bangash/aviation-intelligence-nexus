@@ -1,0 +1,46 @@
+# Origin-day delay-workload preparation
+
+This is Phase 2 preparation for the provisional objective of forecasting daily delayed-departure counts. It is a point-in-time feature builder and explicit synthetic CLI, not a fitted forecast, empirical evaluation, staffing-demand estimate or UAE operational model. The objective remains open to the user's selection.
+
+The proposed target is the number of completed, non-diverted departures delayed at least 15 minutes, grouped by origin airport and local service date. An upstream governed adapter must establish that interpretation from flight records; this component cannot verify the counting definition from aggregate totals alone. It never opens existing flight databases, archives or model artifacts.
+
+## Input and availability contract
+
+Each bounded daily observation requires exactly these fields:
+
+| Fields | Meaning |
+| --- | --- |
+| `data_kind`, `airport`, `service_date` | Explicit `synthetic` or `historical_us_research` scope, three-letter origin and ISO service date |
+| `window_start_utc`, `window_end_utc` | Authoritatively derived UTC boundaries of that airport's service day; 23–25 hours |
+| `available_at_utc` | The actual time this exact aggregate became available, no earlier than its window end |
+| `completed_departures`, `delayed_departures` | Strict nonnegative integer conditional counts, delayed no greater than completed |
+| `coverage_complete` | Explicit completeness acknowledgement, not inferred from zero counts |
+| `source_ref`, `source_sha256` | Bounded source reference and declared lower-case SHA-256; these do not independently authenticate source rights or bytes |
+
+UTC timestamps must be explicit `YYYY-MM-DDTHH:MM:SSZ`. The request supplies its scope, airport, target service date, target UTC start and issue timestamp, which must precede the target start. Window starts must be within one UTC calendar date of the service/target date, and the target must permit an eight-day history without date underflow. These are sanity bounds, not timezone inference. A future real adapter must derive windows from authoritative airport timezone metadata and retain genuine publication/ingestion availability. The builder validates ordering and structure; it does not prove the truth of supplied dates or availability.
+
+Past flight dates, monthly archive membership or download time must not be substituted for operational availability. The current project has not established a governed real-time feed for this objective. Synthetic two-hour publication latency in the fixture is invented for testing and must never be assigned to historical BTS records as a factual release time.
+
+The builder refuses unknown fields, mixed synthetic/historical scope, more than 10,000 aggregate rows, duplicate origin/day records, overlapping/reversed daily windows, invalid timestamp forms and invalid counts. Only the requested airport's prior service dates within eight days, whose complete windows and publications are available by issue time, can contribute features. Target/future labels, future publication, unclosed windows and incomplete coverage are excluded.
+
+## Features and naive baselines
+
+- Known target weekday and exact calendar lags 1, 2 and 7.
+- Mean across the seven complete, available service days at offsets 2–8; missing any one keeps the mean missing.
+- Counts at offsets 2 and 7 are retained as naive reference baselines, not evaluated forecasts.
+- Missing history is `null`, never silently zero-filled or backfilled from another date. A genuinely observed zero remains zero.
+- Included rows carry their declared source identity plus a computed hash of the exact aggregate input. Excluded outcome values do not enter the output or lineage.
+
+At an issue time one hour before tomorrow's window, today's completed daily count is not available. The synthetic fixture deliberately exposes that condition: lag 1 is missing while closed days 2–8 remain usable. This avoids pretending the entire previous day was known before it ended. No imputation, target label, model fitting or accuracy score is produced.
+
+## Explicit synthetic command
+
+```powershell
+.\.venv\Scripts\python.exe -m ml.workload_features --synthetic-fixture --output .local/NEW_WORKLOAD_CONTRACT_CHECK
+```
+
+The command writes only new private `fixture.json` and `features.json` files, refuses existing output and leaves model/evaluation/deployment flags false. The fixture uses an explicitly fictional UTC-window airport scope and nine deterministic observations; it is not big-data processing evidence. A historical library caller must first establish its source-purpose, aggregation and actual availability contract. No real-data CLI adapter exists in this increment.
+
+Focused checks: `python -m unittest tests.test_workload_features -v`. They exercise label/availability leakage, incomplete coverage, genuine zeros, order invariance, duplicate/window/scope/count rejection and safe synthetic export.
+
+Next: confirm the objective and authorized source, implement/review its availability-aware aggregate adapter, then freeze a forecasting protocol and baselines before fitting/evaluating on appropriate chronological data. Existing June evaluation remains consumed and unchanged; it is not re-executed or relabelled an untouched holdout. No statistical performance improvement or production acceptance follows from this preparation.
