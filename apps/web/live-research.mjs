@@ -1,4 +1,5 @@
 import {mountBatchLineage} from './batch-lineage.mjs';
+import {mountWorkload} from './workload-research.mjs';
 import {mountIntakeOverview} from './intake-overview.mjs';
 import {mountRetrieval} from './retrieval-evaluation.mjs';
 import {mountScopedLab} from './scoped-answer-lab.mjs';
@@ -83,6 +84,8 @@ if (typeof document !== 'undefined') {
   const intakeOverview = mountIntakeOverview(section.querySelector('.research-inner'));
   const quality = mountQuality(section.querySelector('.research-inner'));
   const batchLineage = mountBatchLineage(section.querySelector('.research-inner'));
+  const workload = mountWorkload(section.querySelector('.research-inner'));
+  const workloadLink=document.createElement('a');workloadLink.className='btn sm';workloadLink.href='#workload-research';workloadLink.textContent='Explore departure workload';workloadLink.hidden=true;section.querySelector('.research-toolbar').append(workloadLink);
   const scenarioUI = mountScenario(section.querySelector('.research-inner'));
   const researchCases=mountResearchCases(section.querySelector('.research-inner'));
   const casesLink=document.createElement('a');casesLink.className='btn sm';casesLink.href='#research-cases';casesLink.textContent='Research cases';section.querySelector('.research-toolbar').append(casesLink);
@@ -138,6 +141,7 @@ if (typeof document !== 'undefined') {
     researchCases.setSession(user);
     intakeOverview.setSession(user);
     batchLineage.setSession(user);
+    workload.setSession(user);workloadLink.hidden=!user;
     inputDistributionsUI.setSession(user);
     gateLab.setSession(user);
     knowledgeLab.setSession(user);

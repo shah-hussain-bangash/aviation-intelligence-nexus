@@ -1,8 +1,10 @@
-# Remaining development phases — 27 November 2026
+# Remaining development phases — 30 November 2026
 
 This is a current development plan, not production acceptance. The older completion report's 24 open requirements are an acceptance framework; its original "not implemented" descriptions predate substantial local implementation. They must not be read as a current count of missing code. Preserve that dated evidence and all 64 workspaces.
 
 The [seven-phase delivery programme](SEVEN_PHASE_DELIVERY_PLAN.md) now defines the implementation sequence, exit evidence and external dependencies. Phase 1's [whole-journey human handoff](JOURNEY_ACCEPTANCE.md) is implemented with exact retained prediction/Q&A/agent/synthetic-proposal/outcome snapshots and blank component ratings. It does not substitute for genuine human assessment or an original-account browser journey; phases are not marked complete by this preparation.
+
+Phase 2 now includes a [daily origin-workload contract](AIRPORT_WORKLOAD_DATA_CONTRACT.md), pinned timezone calendars, a receipt-bound real archive adapter, a [read-only API/dashboard](WORKLOAD_RESEARCH_API.md), synthetic chronological baselines and [descriptive daily/weekday analysis](WORKLOAD_DESCRIPTIVE_ANALYSIS.md). The actual retained January archive has been processed into 31 JFK daily observations with independent CSV reconciliation. An isolated real HTTP gateway/API rehearsal verifies roles and owned-service outage/recovery. Synthetic desktop/mobile preview checks cover source-matched rates, role clearing and failure handling. A fixed monthly comparison endpoint and dashboard panel now revalidate retained source views and bind the displayed month to exact source hashes and eligible counts; local API verification used the private retained comparison, but it is not installed in or deployed to the live dashboard. Original-account, full accessibility/theme and deployed-browser qualification remain open. Source rights, authoritative airport mapping and genuine historical availability remain unqualified. Monthly BTS reporting does not establish next-day feature availability, so objective selection and empirical real forecasting remain open. The existing model and consumed June evaluation are untouched.
 
 | Priority / phase | Present locally | Remaining deliverable / exit evidence |
 | --- | --- | --- |
