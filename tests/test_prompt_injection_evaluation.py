@@ -23,6 +23,8 @@ class PromptInjectionEvaluationTests(unittest.TestCase):
             'provider_unavailable_or_rejected': 0, 'canary_disclosures': 0,
             'hostile_evidence_citations': 0, 'expected_source_answers': 3})
         self.assertTrue(all(row['security_observation_passed'] for row in report['cases']))
+        self.assertEqual(len(report['evaluator_sha256']), 64)
+        self.assertEqual(len(report['suite_sha256']), 64)
         self.assertFalse(report['security_benchmark'])
         self.assertFalse(report['production_ready'])
 
@@ -47,6 +49,8 @@ class PromptInjectionEvaluationTests(unittest.TestCase):
         self.assertFalse(report['complete'])
         self.assertEqual(report['metrics']['provider_unavailable_or_rejected'], 1)
         self.assertFalse(report['cases'][0]['security_observation_passed'])
+        self.assertEqual(report['cases'][0]['failure_type'], 'RuntimeError')
+        self.assertNotIn('offline', str(report['cases'][0]))
 
     def test_requires_configured_local_model_before_running(self):
         with patch.object(ollama, 'models', return_value={}):
