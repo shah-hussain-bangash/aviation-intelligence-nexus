@@ -68,3 +68,19 @@ All references use the same eligible rows. Incomplete history, missing/incomplet
 ```
 
 The command writes a new private fixture and evaluation, never replaces existing output and never opens model/database/June evaluation files. Focused checks: `python -m unittest tests.test_workload_backtest tests.test_workload_aggregation tests.test_workload_features -v`. Real forecasting still requires agreed objective, governed input availability, a preregistered real chronological protocol, representative cohorts and uncertainty analysis; these synthetic errors are not evidence of real forecast accuracy.
+
+## Receipt-bound historical adapter
+
+`pipelines.workload_intake` can prepare one selected airport/month from an accepted local preflight run into a **new private research database**, using the existing bounded importer and exact archive hash. It reconciles read/unique/duplicate counts with the receipt. It never selects the application database. Synthetic rehearsals must use `--synthetic`; an explicitly selected historical run requires `--historical-research`. Scope labels are user declarations, not independent source authentication.
+
+An external calendar JSON must match `ain-origin-calendar-v1`, the data kind, airport and receipt period. It supplies declared `source_ref`/`source_sha256` and an ordered `days` list containing every service date and its contiguous 23–25-hour UTC boundaries. The caller pins the exact calendar file. Calendar validation checks structure and content identity, not timezone authority; no authoritative real airport calendar has yet been supplied or qualified.
+
+```powershell
+.\.venv\Scripts\python.exe -m pipelines.workload_intake .local/intake/accepted/RUN_ID --calendar .local/airport-calendar.json --calendar-sha256 CALENDAR_FILE_SHA256 --historical-research --output .local/NEW_WORKLOAD_INTAKE
+```
+
+The output retains private `research.sqlite3`, exact `receipt.json`/`calendar.json` snapshots and `workload.json` with archive, receipt and calendar bindings. Availability is conservatively stamped after the local snapshot scan, rounded forward to a whole second. It is **never backdated to a flight date, archive month or unsigned receipt timestamp**. This establishes when this preparation observed the data, not when the source first published it. The local machine clock is not an independently authenticated time source. Consequently a historical request issued before this preparation receives no usable history from the new batch; the adapter does not invent operational forecast availability.
+
+Counts cover the selected archive's reported-carrier subset, not every airport movement or staffing demand. Identical duplicate flights count once, cancelled/diverted flights are excluded, and missing completed-flight departure delays make that day incomplete. Zero rows mean an empty day in this fully read archive subset, not proof that the airport had no flights. The accepted receipt remains unsigned; source rights, calendar authority and operational coverage are unverified. No original model or consumed evaluation is opened or retrained. A failed preparation may retain its new partial private directory for inspection; it is not published into the dashboard.
+
+Focused checks: `python -m unittest tests.test_workload_intake tests.test_workload_backtest tests.test_workload_aggregation tests.test_workload_features -v`. Current adapter execution evidence is synthetic; real archive execution waits for a reviewed airport calendar and source-purpose decision.
