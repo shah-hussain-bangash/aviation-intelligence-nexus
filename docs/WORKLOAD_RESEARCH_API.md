@@ -26,4 +26,14 @@ Visual verification status for this increment: the synthetic preview served succ
 
 These artifacts are unsigned content-consistency evidence. An attacker able to rewrite all source claims can forge matching checksums. Mapping authority, source rights and receipt authentication remain unqualified. The metadata API links a recorded result to its declared exact intake evidence, not to a newly authenticated publisher or live inventory.
 
+## Isolated HTTP integration rehearsal
+
+`infra.workload_http_rehearsal` runs the actual Node gateway and Uvicorn API on two reserved loopback ports, using only a fresh private metadata state and generated admin/researcher/viewer identities. It does not copy raw flights or select the live database. It verifies anonymous denial, every role's counts/evidence boundary, no-store, fixed GET/query restrictions, cookie namespace, CSRF/origin enforcement and logout. It stops only its owned API to check readiness/proxy failure while the frontend stays available, restarts that API, verifies recovery and retained counts, then stops both owned services. Occupied/invalid ports or existing output are refused; it never stops unrelated listeners.
+
+```powershell
+.\.venv\Scripts\python.exe -m infra.workload_http_rehearsal --prepared .local/RETAINED_PREPARATION --workload-sha256 EXACT_WORKLOAD_FILE_SHA256 --output .local/NEW_WORKLOAD_HTTP_CHECK
+```
+
+The default ports are 18190/18191, with private service logs and a revision/source-bound `evaluation.json`. This is explicitly plaintext loopback transport; it does not qualify HTTPS, a browser, original-user access or deployment. The module reuses only the existing HTTP client/port guard; it never runs the June evaluation/rehearsal. Workload data kind is retained separately from disposable synthetic identity accounts. Failure receipts remain failed and are not overwritten.
+
 Focused checks: `python -m unittest tests.test_workload_api tests.test_workload_calendar tests.test_workload_intake tests.test_workload_backtest tests.test_workload_aggregation tests.test_workload_features -v`; gateway check: `node --test --test-name-pattern="workload proxy" tests/test_dashboard.mjs`. Fixtures use synthetic accounts and datasets. Real-count API verification, when recorded, must distinguish those historical counts from its disposable synthetic identity accounts.
