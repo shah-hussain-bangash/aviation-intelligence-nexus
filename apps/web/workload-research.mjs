@@ -1,4 +1,5 @@
 import {apiFetch} from './research-auth.mjs';
+import {validateWorkloadProfile,renderWorkloadProfile} from './workload-profile.mjs';
 const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const count=value=>value.toLocaleString('en-US');
 const totalsKeys=['reported_records','observed_completed_departures','delayed_departures','completed_missing_delay'];
@@ -42,17 +43,24 @@ export function renderWorkload(data,admin=false){
 
 export function mountWorkload(parent,request=apiFetch){
   const section=document.createElement('section');section.id='workload-research';section.className='research-card workload-research';section.hidden=true;
-  section.innerHTML='<div class="workload-heading"><div><span class="research-badge">Recorded research dataset</span><h3>Departure delay workload</h3><p>Explore observed daily counts and trace their source evidence.</p></div><div class="workload-controls"><button type="button" class="btn sm" data-refresh>Refresh recorded counts</button><button type="button" class="btn sm" data-export disabled>Export displayed JSON</button></div></div><div data-workload role="status" aria-live="polite"></div>';
+  section.innerHTML='<div class="workload-heading"><div><span class="research-badge">Recorded research dataset</span><h3>Departure delay workload</h3><p>Explore observed daily counts and trace their source evidence.</p></div><div class="workload-controls"><button type="button" class="btn sm" data-refresh>Refresh recorded counts</button><button type="button" class="btn sm" data-analyse aria-expanded="false" aria-controls="workload-profile-output" disabled>Show rate analysis</button><button type="button" class="btn sm" data-export disabled>Export displayed JSON</button></div></div><div data-workload role="status" aria-live="polite"></div><section id="workload-profile-output" class="workload-profile-output" data-profile aria-label="Descriptive workload analysis" aria-live="polite" hidden></section>';
   parent.append(section);const output=section.querySelector('[data-workload]'),refresh=section.querySelector('[data-refresh]'),download=section.querySelector('[data-export]');
-  let generation=0,user=null,data=null,controller=null;
-  function clear(){data=null;download.disabled=true;output.replaceChildren();}
+  const analyse=section.querySelector('[data-analyse]'),analysisOutput=section.querySelector('[data-profile]');
+  let generation=0,user=null,data=null,controller=null,profile=null,analysisGeneration=0,analysisController=null;
+  function clearAnalysis(){analysisGeneration++;analysisController?.abort();profile=null;analysisOutput.replaceChildren();analysisOutput.hidden=true;analyse.disabled=true;analyse.textContent='Show rate analysis';analyse.setAttribute('aria-expanded','false');}
+  function clear(){data=null;download.disabled=true;output.replaceChildren();clearAnalysis();}
   async function load(){if(!user)return;const token=++generation;controller?.abort();const active=new AbortController();controller=active;clear();refresh.disabled=true;output.textContent='Loading recorded workload counts…';
     const timeout=setTimeout(()=>active.abort(),10000);
-    try{const response=await request('/api/v1/research/workload',{signal:active.signal});if(!response.ok)throw new Error('Unavailable');const payload=validateWorkload(await response.json());if(token!==generation)return;if(user.role!=='admin'&&payload.admin_evidence)throw new Error('Unexpected admin evidence');data=payload;output.innerHTML=renderWorkload(payload,user.role==='admin');download.disabled=false;}
+    try{const response=await request('/api/v1/research/workload',{signal:active.signal});if(!response.ok)throw new Error('Unavailable');const payload=validateWorkload(await response.json());if(token!==generation)return;if(user.role!=='admin'&&payload.admin_evidence)throw new Error('Unexpected admin evidence');data=payload;output.innerHTML=renderWorkload(payload,user.role==='admin');download.disabled=false;analyse.disabled=false;}
     catch{if(token===generation){clear();output.textContent='Workload evidence unavailable. Previous results cleared. No counts or forecast are asserted.';}}
     finally{clearTimeout(timeout);if(token===generation)refresh.disabled=!user;}
   }
   refresh.addEventListener('click',load);
-  download.addEventListener('click',()=>{if(!user||!data)return;const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const link=document.createElement('a');link.href=url;link.download=`ain-workload-${data.airport}-${data.period}.json`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+  analyse.addEventListener('click',async()=>{if(!user||!data)return;const parentGeneration=generation,token=++analysisGeneration,workload=data;analysisController?.abort();const active=new AbortController();analysisController=active;profile=null;analyse.disabled=true;analysisOutput.hidden=false;analysisOutput.textContent='Matching analysis to the displayed counts…';const timeout=setTimeout(()=>active.abort(),10000);
+    try{const response=await request('/api/v1/research/workload-profile',{signal:active.signal});if(!response.ok)throw new Error('Unavailable');const verified=await validateWorkloadProfile(await response.json(),workload);if(parentGeneration!==generation||token!==analysisGeneration)return;profile=verified;analysisOutput.innerHTML=renderWorkloadProfile(verified,workload);analyse.textContent='Refresh rate analysis';analyse.setAttribute('aria-expanded','true');}
+    catch{if(parentGeneration===generation&&token===analysisGeneration){profile=null;analysisOutput.replaceChildren();analysisOutput.textContent='Rate analysis unavailable or source changed. Counts above are retained. Refresh recorded counts before retrying.';analyse.setAttribute('aria-expanded','false');}}
+    finally{clearTimeout(timeout);if(parentGeneration===generation&&token===analysisGeneration)analyse.disabled=!user||!data;}
+  });
+  download.addEventListener('click',()=>{if(!user||!data)return;const exported={format:'ain-workload-dashboard-export-v1',workload:data,descriptive_profile:profile,profile_status:profile?'matched_to_displayed_counts':'not_available'};const url=URL.createObjectURL(new Blob([JSON.stringify(exported,null,2)],{type:'application/json'}));const link=document.createElement('a');link.href=url;link.download=`ain-workload-${data.airport}-${data.period}.json`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
   return {setSession(value){generation++;controller?.abort();user=value;clear();section.hidden=!user;refresh.disabled=!user;if(user)load();}};
 }
