@@ -34,12 +34,12 @@ class ReadinessTests(unittest.TestCase):
         result = assessment(self.root)
         self.assertEqual(result['production_open'], 24)
         self.assertEqual(result['production_accepted'], 0)
-        self.assertEqual(result['with_local_evidence'], 22)
-        self.assertEqual(result['evidence_unavailable'], 1)
+        self.assertEqual(result['with_local_evidence'], 23)
+        self.assertEqual(result['evidence_unavailable'], 0)
         self.assertFalse(result['production_ready'])
         path = self.root / 'docs/DEVELOPMENT.md'
         path.write_bytes(path.read_bytes().replace(b'\r\n', b'\n').replace(b'\n', b'\r\n'))
-        self.assertEqual(assessment(self.root)['evidence_unavailable'], 1)
+        self.assertEqual(assessment(self.root)['evidence_unavailable'], 0)
         self.assertNotIn(str(self.root), json.dumps(result))
 
     def test_missing_changed_evidence_is_withheld_and_baseline_change_blocks_assessment(self):

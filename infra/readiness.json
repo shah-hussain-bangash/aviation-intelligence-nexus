@@ -1,6 +1,6 @@
 {
   "format": "ain-readiness-v1",
-  "assessed_at": "2026-11-21",
+  "assessed_at": "2026-11-30",
   "scope": "Maintainer assessment of bounded local research progress; file integrity is not independent production acceptance",
   "baseline_path": "docs/reports/AIN_Completion_Report.json",
   "baseline_sha256": "ad1a5a04d8072716d6f170f52b41be90e6a3d26d26cdcd6b159a95e251088ff9",
@@ -254,7 +254,7 @@
       "evidence": [
         {
           "path": "docs/KNOWLEDGE_STUDIO.md",
-          "sha256": "10f9b27745df69e243286b188d9f0d6c037275948b567939a4864b1b2985d6d3"
+          "sha256": "2d8654ccecb5319b4030840d9c879c0f67b2795a7c5869616ecdbf955cd46fe4"
         },
         {
           "path": "docs/reports/Knowledge_Demo.json",
