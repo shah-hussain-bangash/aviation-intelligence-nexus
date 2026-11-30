@@ -44,3 +44,15 @@ The command writes only new private `fixture.json` and `features.json` files, re
 Focused checks: `python -m unittest tests.test_workload_features -v`. They exercise label/availability leakage, incomplete coverage, genuine zeros, order invariance, duplicate/window/scope/count rejection and safe synthetic export.
 
 Next: confirm the objective and authorized source, implement/review its availability-aware aggregate adapter, then freeze a forecasting protocol and baselines before fitting/evaluating on appropriate chronological data. Existing June evaluation remains consumed and unchanged; it is not re-executed or relabelled an untouched holdout. No statistical performance improvement or production acceptance follows from this preparation.
+
+## Flight aggregation rehearsal
+
+`pipelines.workload_aggregation` now exercises the upstream counting definition using synthetic flights only. Its pure adapter accepts bounded explicit daily windows, expected record counts and availability times. It refuses duplicate flight IDs, undeclared/out-of-window flights, overlapping windows, invalid dispositions/delays and records available after their declared aggregate. It counts observed completed, non-cancelled, non-diverted departures, with delay >=15 minutes. Missing completed-flight delay values or missing declared records make coverage incomplete; the feature builder excludes that day. A declared, complete empty day retains genuine zero counts. Disposition diagnostics can overlap when a record declares both cancellation and diversion; they are not a partition of totals.
+
+Each aggregate hashes its canonical window declaration and exact sorted synthetic flight records. Reordering inputs preserves identity; changing the source changes the hash. This binds fixture content, not source authenticity or independent completeness. Expected counts and availability are declarations. The CLI cannot ingest real archives, infer BTS publication times or authorize source rights. A real adapter and authoritative airport/timezone/availability metadata remain open.
+
+```powershell
+.\.venv\Scripts\python.exe -m pipelines.workload_aggregation --synthetic-fixture --output .local/NEW_FLIGHT_AGGREGATION_CHECK
+```
+
+This writes 108 labelled synthetic flight records, nine daily observations, quality diagnostics and the feature handoff to a new private directory. Nothing is imported into the dashboard database; no model is fitted/evaluated. Focused checks: `python -m unittest tests.test_workload_aggregation tests.test_workload_features -v`.
