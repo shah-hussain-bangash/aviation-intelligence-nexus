@@ -23,6 +23,7 @@ from services.api.paths import ROOT
 SOURCES = ('infra/workload_http_rehearsal.py', 'services/api/workload.py', 'services/api/main.py',
            'pipelines/workload_overview.py', 'scripts/dev.mjs', 'scripts/api-proxy.mjs',
            'apps/web/workload-research.mjs', 'apps/web/live-research.mjs')
+SOURCES = SOURCES + ('ml/workload_profile.py',)
 
 
 def verify(prepared, workload_sha256, output, *, web_port=18190, api_port=18191):
@@ -49,6 +50,8 @@ def verify(prepared, workload_sha256, output, *, web_port=18190, api_port=18191)
                 value = json.loads(json.loads(read_receipt(snapshot))['workload_text'])
                 expected = {key: sum(row[key] for row in value['observations']) for key in ('completed_departures', 'delayed_departures')}
                 expected_records = sum(row['unique_reported_records'] for row in value['quality'])
+                from services.api.workload import load_profile
+                expected_profile = load_profile(state, 'researcher')
                 database = state / 'ain.sqlite3'; initialize(database); password = secrets.token_urlsafe(32)
                 auth = AuthStore(database)
                 for role in ('admin', 'researcher', 'viewer'): auth.create_user('http-workload-' + role, password, role)
@@ -74,10 +77,12 @@ def verify(prepared, workload_sha256, output, *, web_port=18190, api_port=18191)
                     stdin=subprocess.DEVNULL, stdout=web_log, stderr=subprocess.STDOUT)
                 check('owned_gateway_and_api_ready', ready())
                 anonymous = Client(web_port); route = '/api/v1/research/workload'
+                profile_route = route + '-profile'
                 code, _, headers = anonymous.request('/')
                 check('frontend_and_security_headers', code == 200 and headers.get('x-content-type-options') == 'nosniff' and bool(headers.get('content-security-policy')))
                 check('workload_module_served', anonymous.request('/workload-research.mjs')[0] == 200)
                 check('anonymous_workload_denied', anonymous.request(route)[0] == 401)
+                check('anonymous_profile_denied', anonymous.request(profile_route)[0] == 401)
                 for role in ('admin', 'researcher', 'viewer'):
                     client = Client(web_port); client.login('http-workload-' + role, password)
                     code, payload, headers = client.request(route)
@@ -89,20 +94,28 @@ def verify(prepared, workload_sha256, output, *, web_port=18190, api_port=18191)
                         and payload['production_ready'] is False)
                     check(role + '_evidence_boundary', ('admin_evidence' in payload) == (role == 'admin'))
                     check(role + '_no_store', headers.get('cache-control') == 'no-store')
+                    profile_code, profile, profile_headers = client.request(profile_route)
+                    check(role + '_source_bound_profile', profile_code == 200 and profile == expected_profile and 'admin_evidence' not in profile)
+                    check(role + '_profile_no_store_and_selectors', profile_headers.get('cache-control') == 'no-store'
+                        and client.request(profile_route + '?file=private')[0] == 422 and client.request(profile_route, {})[0] == 405)
                     check(role + '_query_and_write_rejected', client.request(route + '?file=private')[0] == 422 and client.request(route, {})[0] == 405)
                     check(role + '_csrf_and_origin_enforced', client.request('/api/v1/auth/logout', {}, csrf=False)[0] == 403
                         and client.request('/api/v1/auth/logout', {}, extra={'Origin': 'http://127.0.0.1:1'})[0] == 403)
                     cookies = list(client.cookies)
                     check(role + '_test_cookie_namespace', len(cookies) == 1 and cookies[0].name == 'ain_test_session'
                         and cookies[0].path == '/api' and cookies[0].has_nonstandard_attr('HttpOnly'))
-                    check(role + '_logout_revokes_access', client.request('/api/v1/auth/logout', {})[0] == 200 and client.request(route)[0] == 401)
+                    check(role + '_logout_revokes_access', client.request('/api/v1/auth/logout', {})[0] == 200
+                        and client.request(route)[0] == 401 and client.request(profile_route)[0] == 401)
                 api.terminate(); api.wait(timeout=10)
                 check('api_outage_readiness_and_frontend', anonymous.request('/__ain/ready')[0] == 503 and anonymous.request('/')[0] == 200)
                 check('outage_workload_proxy_unavailable', anonymous.request(route)[0] == 503)
+                check('outage_profile_proxy_unavailable', anonymous.request(profile_route)[0] == 503)
                 api = launch_api(); check('api_restart_recovers_readiness', ready())
                 recovered = Client(web_port); recovered.login('http-workload-researcher', password)
                 code, payload, _ = recovered.request(route)
                 check('counts_and_role_boundary_after_restart', code == 200 and payload['totals']['reported_records'] == expected_records and 'admin_evidence' not in payload)
+                profile_code, profile, _ = recovered.request(profile_route)
+                check('source_bound_profile_after_restart', profile_code == 200 and profile == expected_profile)
                 check('retained_snapshot_unchanged', hashlib.sha256(read_receipt(snapshot)).hexdigest() == snapshot_pin)
                 result.update(data_kind=value['data_kind'], reported_records=expected_records,
                     daily_observations=len(value['observations']), snapshot_sha256=snapshot_pin)

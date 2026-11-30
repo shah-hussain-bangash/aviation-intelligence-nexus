@@ -22,6 +22,8 @@ def analyze(view):
         ('forecast_performance_evaluated', 'receipt_authenticated', 'calendar_authority_verified', 'source_rights_verified', 'primary_database_checked', 'production_ready')),
         'Research scope changed')
     require('admin_evidence' not in view, 'Non-admin workload projection required')
+    require(view.get('coverage_scope') == 'complete_selected_archive_reporting_carrier_subset_not_all_airport_operations'
+            and view.get('availability_basis') == 'local_snapshot_scan_completion_not_historical_publication', 'Recorded coverage/availability required')
     require(isinstance(view.get('period'), str) and re.fullmatch(r'\d{4}-\d{2}', view['period'])
             and isinstance(view.get('airport'), str) and re.fullmatch('[A-Z]{3}', view['airport']), 'Origin/month required')
     year, month = map(int, view['period'].split('-')); require(1900 <= year <= 2099 and 1 <= month <= 12, 'Supported month required')
@@ -65,6 +67,8 @@ def analyze(view):
     return {'format': 'ain-workload-descriptive-profile-v1', 'data_kind': view['data_kind'],
         'airport': view['airport'], 'period': view['period'],
         'source_view_sha256': hashlib.sha256(canonical(view)).hexdigest(), 'source': dict(source),
+        'coverage_scope': view['coverage_scope'], 'availability_basis': view['availability_basis'],
+        'retrospective_only': True, 'receipt_authenticated': False, 'calendar_authority_verified': False, 'source_rights_verified': False,
         'cohort_policy': 'complete_archive_days_with_positive_observed_completed_denominator',
         'overall': cohort(daily), 'weekdays': [{'weekday': label, **cohort([row for row in daily if row['weekday'] == label])} for label in WEEKDAYS],
         'highest_delayed_count_day': dict(highest_count) if highest_count else None,

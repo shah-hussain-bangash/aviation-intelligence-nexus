@@ -17,6 +17,8 @@ def fixture():
     rows[1].update(reported_records=90, observed_completed_departures=90, delayed_departures=9)
     return {'format': 'ain-workload-view-v1', 'data_kind': 'synthetic', 'airport': 'AAA', 'period': '2025-01',
         'retrospective_only': True, 'forecast_performance_evaluated': False, 'receipt_authenticated': False,
+        'coverage_scope': 'complete_selected_archive_reporting_carrier_subset_not_all_airport_operations',
+        'availability_basis': 'local_snapshot_scan_completion_not_historical_publication',
         'calendar_authority_verified': False, 'source_rights_verified': False, 'primary_database_checked': False,
         'production_ready': False, 'source': {'run_id': 'a' * 32, 'archive_sha256': 'b' * 64,
             'receipt_sha256': 'c' * 64, 'calendar_file_sha256': 'd' * 64,

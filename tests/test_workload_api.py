@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from pipelines.workload_intake import prepare
 from pipelines.workload_overview import export
 from services.api.main import create_app
-from services.api.workload import load_workload, project
+from services.api.workload import load_workload, load_profile, project
 from tests import test_workload_intake
 
 
@@ -48,6 +48,8 @@ class WorkloadApiTests(unittest.TestCase):
         route = '/api/v1/research/workload'; app = create_app(self.state / 'ain.sqlite3')
         with TestClient(app) as client:
             self.assertEqual(client.get(route).status_code, 401)
+            profile_route = route + '-profile'
+            self.assertEqual(client.get(profile_route).status_code, 401)
             headers = {'Origin': 'http://127.0.0.1:8080'}
             for role in ('admin', 'researcher', 'viewer'):
                 user = 'workload-' + role; password = 'synthetic-workload-api-123'
@@ -58,8 +60,17 @@ class WorkloadApiTests(unittest.TestCase):
                 self.assertEqual(response.headers['cache-control'], 'no-store')
                 self.assertEqual(client.get(route + '?path=secret').status_code, 422)
                 self.assertNotEqual(client.post(route, json={}, headers=headers).status_code, 200)
+                profile_response = client.get(profile_route); self.assertEqual(profile_response.status_code, 200)
+                profile = profile_response.json()
+                self.assertEqual(profile['overall']['eligible_days'], 2)
+                self.assertEqual(profile['overall']['delayed_departures'], 1)
+                self.assertEqual(len(profile['weekdays']), 7); self.assertNotIn('admin_evidence', profile)
+                self.assertEqual(profile_response.headers['cache-control'], 'no-store')
+                self.assertEqual(client.get(profile_route + '?path=secret').status_code, 422)
+                self.assertNotEqual(client.post(profile_route, json={}, headers=headers).status_code, 200)
             self.snapshot.write_text('{}', encoding='utf-8')
             self.assertEqual(client.get(route).status_code, 503)
+            self.assertEqual(client.get(profile_route).status_code, 503)
 
     def test_export_is_new_state_only_and_wrong_pin_does_not_create_output(self):
         before = self.snapshot.read_bytes()
@@ -72,3 +83,11 @@ class WorkloadApiTests(unittest.TestCase):
         self.snapshot.write_bytes(b' ' * 64001)
         with self.assertRaises(ValueError): load_workload(self.state, 'admin')
         with self.assertRaises((ValueError, OSError)): load_workload(self.root / 'missing', 'viewer')
+
+    def test_profile_is_identical_for_allowed_roles_and_rejects_unknown_role(self):
+        admin = load_profile(self.state, 'admin')
+        self.assertEqual(admin, load_profile(self.state, 'researcher'))
+        self.assertEqual(admin, load_profile(self.state, 'viewer'))
+        self.assertNotIn('admin_evidence', admin); self.assertFalse(admin['receipt_authenticated'])
+        self.assertFalse(admin['calendar_authority_verified']); self.assertTrue(admin['retrospective_only'])
+        with self.assertRaises(ValueError): load_profile(self.state, 'unknown')

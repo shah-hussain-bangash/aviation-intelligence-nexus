@@ -20,3 +20,9 @@ All seven weekday cohorts are shown, including those without eligible observatio
 The state must contain the previously exported workload snapshot. Output is new private `source-view.json` and `profile.json`; existing directories are refused. No original account, raw flight database, consumed evaluation, model or deployed dashboard is changed. This increment supplies an analysis artifact; it adds no UI screen or deployment. Existing visual-browser qualification remains open.
 
 Focused checks: `python -m unittest tests.test_workload_profile -v`. They verify hand-calculated pooled/unweighted rates, weekday membership, incomplete/empty cohorts, invalid metadata/counts, source identity, input preservation and safe export. Actual retained-data execution is recorded separately from synthetic fixtures.
+
+## Authenticated read-only API
+
+`GET /api/v1/research/workload-profile` calculates this bounded monthly analysis from the same fixed saved snapshot as `/api/v1/research/workload`. It opens no flight database, writes no files and fits no model. All signed-in admin/researcher/viewer accounts receive the same non-admin analysis projection; full receipts and calendars are never included. The source-view hash binds the exact researcher projection used for computation. Retrospective scope, subset/availability basis and unqualified authority/rights flags remain explicit.
+
+Anonymous requests return 401; query selectors return 422; absent/inconsistent metadata returns 503. The gateway permits only the exact GET route, refuses writes and does not cache responses. The existing isolated HTTP runner additionally verifies the profile for all roles, logout denial, API-outage failure and identical recovery after restart. This adds an API response, not a new dashboard screen or live deployment. Browser qualification remains open.

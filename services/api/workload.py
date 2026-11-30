@@ -81,3 +81,10 @@ def load_workload(state, role):
     path = Path(state) / 'workload-dashboard/snapshot.json'
     require(not any(item.is_symlink() or getattr(item, 'is_junction', lambda: False)() for item in (path, path.parent)))
     return project(json.loads(read_receipt(path)), role)
+
+
+def load_profile(state, role):
+    from ml.workload_profile import analyze
+    require(role in ('admin', 'researcher', 'viewer'))
+    # Analysis always consumes the non-admin projection, even for an administrator.
+    return analyze(load_workload(state, 'researcher'))
