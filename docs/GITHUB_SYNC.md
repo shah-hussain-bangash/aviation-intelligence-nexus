@@ -34,3 +34,6 @@ The existing portfolio walkthrough is the only approved MP4: `docs/case-study/as
 ## Explicit Tableau publication
 
 The user requested publication of `docs/tableau/Aviation_Intelligence_Nexus.twbx` on 27 November 2026. It contains reviewed BTS historical aggregates, not raw flight records or a database. The original Tableau licensing and author metadata is preserved. Only this exact path and Git blob SHA-1 `e152e0d3d95253189a4c8da2a6b883265b3c9b75` have a 20 MiB exception; the 5 MiB limit remains for other files. Any changed workbook bytes or other package require a fresh review and fingerprint update. See [the Tableau guide](tableau/README.md) for contents and validation.
+
+
+On 1 December 2026 the user also requested the `Tableau` folder and README update. `Tableau/Aviation_Intelligence_Studio_Final.twbx` contains the reviewed historical BTS aggregates with embedded relative data paths, preserved native Tableau metadata, and no database credentials or raw flight records. Its Git blob SHA-1 is `c2a130c4096c10839d6f3afefeba5007e2fdc37c`. The 20 MiB exception applies only to this exact path and fingerprint as well as the previously approved package above. Other workbook packages and changed bytes remain blocked. [Studio guide and validation](../Tableau/README.md).

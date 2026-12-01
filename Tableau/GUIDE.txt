@@ -1,0 +1,57 @@
+AVIATION INTELLIGENCE STUDIO
+One interactive Tableau dashboard | Improved 1 December 2026
+
+OPEN
+Open Aviation_Intelligence_Studio_Final.twbx in Tableau Desktop 2026.3.
+The workbook presents one AVIATION INTELLIGENCE STUDIO dashboard tab; supporting worksheet tabs are hidden.
+Press F7 for presentation mode.
+
+EXPLORE
+Airlines: compare all 14 reporting carriers.
+Origin airports: compare 14 busiest full-period origins and Other origins.
+Destination airports: compare 14 busiest full-period destinations and Other destinations.
+Routes: compare 14 busiest full-period directional routes and Other routes.
+These groups are fixed from full-period flight volume; their values recalculate with filters.
+
+METRIC
+On-time (%), cancellation (%), mean arrival delay (min), or flight volume.
+The metric changes the comparison bars and daily trend.
+Percentage metrics use the 0-100 scale on those charts.
+The volume/reliability scatter always compares flights and on-time rates; bubble size encodes flights. Blue circles reproduce the approved design.
+The monthly operating rhythm always shows weekday on-time rates.
+
+FILTERS
+Month, airline, origin and destination apply to every worksheet.
+All 341 observed origin airports and 341 destination airports are available.
+Choose All in each filter to restore full coverage.
+
+KPIs
+Scheduled flights, on-time rate, cancellation rate, signed mean arrival delay,
+delayed arrivals, and distinct directional routes in the filtered records.
+
+DATA
+All 2,835,101 BTS historical US domestic reporting-carrier flights from January-May 2025.
+6,377 directional routes in the full period.
+On time means arrival delay below 15 minutes among non-cancelled, non-diverted flights with observed arrival delay.
+Mean arrival delay includes early arrivals as negative values.
+Airport and route Other groups retain the remainder of the filtered records.
+The data is embedded. No database connection or credentials are required.
+
+IMPROVEMENTS
+KPI values fit their cards, including the full 2,835,101 flight count.
+Comparison bars rank by the selected metric in descending order.
+Reliability and trend axes expose changes more clearly; bar axes retain zero.
+The weekday matrix uses pale colors and dark percentage labels.
+Coverage and metric definitions are visible in the dashboard footer.
+
+VERIFICATION
+Opened and visually checked in Tableau Desktop 2026.3.
+January filter returned 539,747 flights, matching the embedded source.
+Flight volume updated comparison ranking and the daily trend.
+Restored All months and On-time (%) before saving.
+All filter formulas and source totals were checked independently.
+Other airline and airport combinations were checked against the data, but not exhaustively clicked on screen.
+Aviation_Intelligence_Studio_Final_Screenshot.png is a cropped, actual Tableau screenshot.
+
+DATA SCOPE
+Historical January-May 2025 data; this is not a live current-data feed.

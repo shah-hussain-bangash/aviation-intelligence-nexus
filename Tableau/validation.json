@@ -1,0 +1,65 @@
+{
+  "workbook": "Aviation_Intelligence_Studio_Final.twbx",
+  "sha256": "ba8a4117040b9c6f715c38fc524cb3ae299ff6e56324541af623b41813933a83",
+  "dashboards": 1,
+  "worksheets": 10,
+  "parameter_choices": {
+    "Airline Selection": 15,
+    "Destination Selection": 342,
+    "Explore": 4,
+    "Metric": 4,
+    "Month Selection": 6,
+    "Origin Selection": 342
+  },
+  "routes_covered": 6377,
+  "verification": {
+    "package_integrity": true,
+    "one_dashboard": true,
+    "shared_filters_in_every_worksheet": true,
+    "data_counts_reconciled": true,
+    "tableau_native_load": "Verified on screen in Tableau Desktop 2026.3: final dashboard opens and renders all six KPI cards and four analysis panels.",
+    "on_screen_filter_check": "Verified in Tableau: January = 539,747 flights; Flight volume updates comparison ranking and daily trend; All months / On-time restored."
+  },
+  "filter_examples": {
+    "all": {
+      "Flights": 2835101.0,
+      "Completed Flights": 2786350.0,
+      "On Time Flights": 2214442.0,
+      "Delayed Flights": 571908.0,
+      "Cancelled Flights": 41898.0,
+      "Arrival Delay Total": 17391022.0
+    },
+    "January": {
+      "Flights": 539747.0,
+      "Completed Flights": 522269.0,
+      "On Time Flights": 424139.0,
+      "Delayed Flights": 98130.0,
+      "Cancelled Flights": 16312.0,
+      "Arrival Delay Total": 1961963.0
+    },
+    "January / Delta": {
+      "Flights": 76306.0,
+      "Completed Flights": 74025.0,
+      "On Time Flights": 59723.0,
+      "Delayed Flights": 14302.0,
+      "Cancelled Flights": 2137.0,
+      "Arrival Delay Total": 386568.0
+    },
+    "January / Delta / ATL": {
+      "Flights": 17468.0,
+      "Completed Flights": 16598.0,
+      "On Time Flights": 12777.0,
+      "Delayed Flights": 3821.0,
+      "Cancelled Flights": 831.0,
+      "Arrival Delay Total": 193297.0
+    },
+    "January / Delta / ATL / LAX": {
+      "Flights": 297.0,
+      "Completed Flights": 289.0,
+      "On Time Flights": 217.0,
+      "Delayed Flights": 72.0,
+      "Cancelled Flights": 7.0,
+      "Arrival Delay Total": 3779.0
+    }
+  }
+}

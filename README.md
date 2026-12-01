@@ -17,6 +17,16 @@ An independent aviation decision-support portfolio project combining a comprehen
 
 **Current status: local research prototype with an authenticated historical-data/model panel, role-checked scenario inference, SQLite history, BTS ingestion, two measured model experiments, a synthetic gate-allocation optimizer, local document RAG and a bounded tool-calling investigation agent. The second model passed prespecified research checks; neither model is approved for operational airline serving. A local Docker release and measured restoration are implemented; managed production identity and cloud deployment remain incomplete.**
 
+## Interactive Tableau Studio
+
+**[Open the Tableau folder](Tableau/README.md)** · **[Download the improved workbook](Tableau/Aviation_Intelligence_Studio_Final.twbx?raw=true)**
+
+One interactive dashboard combines six KPI cards, a ranked comparison chart, volume versus reliability, a daily trend, and a weekday/month on-time matrix. Explore airlines, origins, destinations or routes; switch between four metrics; and filter all charts by month, airline, origin and destination.
+
+![Improved Aviation Intelligence Studio — actual Tableau screenshot](Tableau/assets/aviation-intelligence-studio.png)
+
+Improved and checked in Tableau Desktop 2026.3 on **1 December 2026**. The embedded aggregates cover **2,835,101 historical BTS US domestic flights from January–May 2025**. January filtering returned **539,747 flights**, matching the source, and flight-volume switching updated the ranking and trend. [Guide and verification details](Tableau/README.md). Tableau saves must be committed and pushed to update GitHub.
+
 ## Tableau analysis and dashboard screenshots
 
 **Historical US domestic flights, January–May 2025.** Report and screenshots prepared on 27 November 2026 from the published Tableau workbook, with Month, Airline and Origin set to All. These are recorded historical results, not current airline operations.
