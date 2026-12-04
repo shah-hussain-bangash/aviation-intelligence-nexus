@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { reviewSnapshot, reviewProgress } from '../apps/web/generation-review.mjs';
+import { reviewSnapshot, reviewProgress, nextPendingCase } from '../apps/web/generation-review.mjs';
 
 const fixture = () => ({ format: 'ain-generation-annotations-v1', packet_sha256: 'a'.repeat(64), reviewer_label: '', cases: [
   { id: 'generated', case_sha256: 'b'.repeat(64), source_checked: false, question_answered: 'uncertain', abstention_appropriate: 'not_applicable', claims: [{ claim_index: 0, citation: 'passage', supported: 'uncertain', relevant: 'uncertain' }], notes: '' },
@@ -12,6 +12,24 @@ test('initial review never invents judgments and retains unavailable outcomes', 
   const initial = fixture();
   assert.deepEqual(reviewSnapshot(initial, structuredClone(initial)), initial);
   assert.deepEqual(reviewProgress(initial), { pending: 2, declared: 0, not_evaluable: 1 });
+  assert.equal(nextPendingCase(initial), 0);
+  assert.equal(nextPendingCase(initial, 0), 1);
+  assert.equal(nextPendingCase(initial, 1), 0);
+});
+
+test('next pending navigation skips unavailable and already declared cases', () => {
+  const annotations = fixture();
+  annotations.reviewer_label = 'SYNTHETIC TEST';
+  annotations.cases[0].source_checked = true;
+  annotations.cases[0].question_answered = 'yes';
+  annotations.cases[0].claims[0].supported = 'yes';
+  annotations.cases[0].claims[0].relevant = 'yes';
+  annotations.cases[1].source_checked = true;
+  annotations.cases[1].abstention_appropriate = 'yes';
+  assert.equal(nextPendingCase(annotations), null);
+  annotations.cases[1].abstention_appropriate = 'uncertain';
+  assert.equal(nextPendingCase(annotations), 1);
+  assert.equal(nextPendingCase(annotations, 1), 1);
 });
 
 test('download snapshot preserves exact bindings and leaves input unchanged', () => {

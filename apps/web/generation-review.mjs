@@ -29,10 +29,24 @@ export function reviewProgress(annotations) {
   const counts = { pending: 0, declared: 0, not_evaluable: 0 };
   for (const row of annotations.cases) {
     if (row.question_answered === 'not_evaluable') { counts.not_evaluable++; continue; }
-    const values = [row.question_answered, row.abstention_appropriate, ...row.claims.flatMap(c => [c.supported, c.relevant])];
-    counts[annotations.reviewer_label.trim() && row.source_checked && !values.includes('uncertain') ? 'declared' : 'pending']++;
+    counts[isDeclared(row, annotations.reviewer_label) ? 'declared' : 'pending']++;
   }
   return counts;
+}
+
+function isDeclared(row, reviewerLabel) {
+  const values = [row.question_answered, row.abstention_appropriate, ...row.claims.flatMap(c => [c.supported, c.relevant])];
+  return Boolean(reviewerLabel.trim() && row.source_checked && !values.includes('uncertain'));
+}
+
+export function nextPendingCase(annotations, afterIndex = -1) {
+  const cases = annotations.cases;
+  for (let offset = 1; offset <= cases.length; offset++) {
+    const index = (afterIndex + offset + cases.length) % cases.length;
+    const row = cases[index];
+    if (row.question_answered !== 'not_evaluable' && !isDeclared(row, annotations.reviewer_label)) return index;
+  }
+  return null;
 }
 
 export function mountGenerationReview(root, packet, initial, seed = initial, seedHash = null) {
@@ -51,11 +65,23 @@ export function mountGenerationReview(root, packet, initial, seed = initial, see
   layout.append(sidebar, content); root.append(layout);
   sidebar.append(node('p', 'GENERATION REVIEW', 'eyebrow'), node('h2', 'Your review desk'));
   const progress = node('p', '', 'progress'); progress.setAttribute('role', 'status');
+  const nextPending = node('button', 'Go to next pending case', 'primary'); nextPending.type = 'button';
+  let currentCaseIndex = -1;
+  let jumpMessage = '';
   const update = () => {
     const counts = reviewProgress(reviewSnapshot(initial, edits));
-    progress.textContent = `${counts.pending} pending · ${counts.declared} declared · ${counts.not_evaluable} unavailable`;
+    progress.textContent = `${counts.pending} pending · ${counts.declared} declared · ${counts.not_evaluable} unavailable${jumpMessage}`;
+    nextPending.disabled = counts.pending === 0;
   };
-  sidebar.append(progress);
+  sidebar.append(progress, nextPending);
+  nextPending.addEventListener('click', () => {
+    const index = nextPendingCase(reviewSnapshot(initial, edits), currentCaseIndex);
+    if (index === null) { jumpMessage = ' · No pending cases'; update(); return; }
+    currentCaseIndex = index;
+    jumpMessage = ` · Opened case ${index + 1} of ${edits.cases.length}`;
+    document.getElementById(`review-case-${index}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    update();
+  });
   const label = node('label', 'Reviewer label'), reviewer = node('input');
   reviewer.maxLength = 80; reviewer.placeholder = 'Enter your name or review label'; reviewer.autocomplete = 'off';
   reviewer.value = edits.reviewer_label;
@@ -92,6 +118,7 @@ export function mountGenerationReview(root, packet, initial, seed = initial, see
   };
   packet.report.cases.forEach((item, index) => {
     const row = edits.cases[index], card = node('article', undefined, 'case');
+    card.id = `review-case-${index}`;
     card.append(node('p', `${String(index + 1).padStart(2, '0')} / ${item.id} · ${item.outcome.replaceAll('_', ' ')}`, 'case-meta'), node('h3', item.question));
     for (let i = 0; i < item.claims.length; i++) {
       const claim = item.claims[i], box = node('section', undefined, 'claim');
