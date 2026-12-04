@@ -65,8 +65,7 @@ def main() -> int:
     if destination:
         with open(destination, "a", encoding="utf-8") as output:
             output.write(summary + "\n")
-    else:
-        sys.stdout.write(summary)
+    sys.stdout.write(summary)
     return 0
 
 
