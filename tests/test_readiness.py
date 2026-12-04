@@ -24,6 +24,14 @@ class ReadinessTests(unittest.TestCase):
     def tearDown(self):
         self.folder.cleanup()
 
+    def test_repository_readiness_evidence_fingerprints_are_current(self):
+        result = assessment(ROOT)
+        self.assertEqual(result['with_local_evidence'], 23)
+        self.assertEqual(result['evidence_unavailable'], 0)
+        self.assertEqual(result['production_open'], 24)
+        self.assertEqual(result['production_accepted'], 0)
+        self.assertFalse(result['production_ready'])
+
     def alter(self, action):
         path = self.root / 'infra/readiness.json'
         catalog = json.loads(path.read_text())
@@ -35,6 +43,7 @@ class ReadinessTests(unittest.TestCase):
         self.assertEqual(result['production_open'], 24)
         self.assertEqual(result['production_accepted'], 0)
         self.assertEqual(result['with_local_evidence'], 23)
+        self.assertEqual(result['evidence_unavailable'], 0)
         self.assertFalse(result['production_ready'])
         path = self.root / 'docs/DEVELOPMENT.md'
         path.write_bytes(path.read_bytes().replace(b'\r\n', b'\n').replace(b'\n', b'\r\n'))

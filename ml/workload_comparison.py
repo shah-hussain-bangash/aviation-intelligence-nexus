@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 
-from ml.workload_profile import analyze
+from ml.workload_profile import analyze, load_prepared_intake
 from pipelines.synthetic_ingestion import host
 from rag.semantic_review import new_output, require
 from services.api.workload import load_workload
@@ -32,7 +32,8 @@ def compare(views, reference_period=None):
         delta = current - baseline if current is not None and baseline is not None else None
         months.append({'period': profile['period'], 'source_view_sha256': profile['source_view_sha256'],
             'source': dict(profile['source']), 'reported_records': view['totals']['reported_records'],
-            **profile['overall'], 'delta_vs_reference_percentage_points': 100 * delta if delta is not None else None,
+            **profile['overall'], 'overall_delay_fraction_interval': profile['overall_delay_fraction_interval'],
+            'delta_vs_reference_percentage_points': 100 * delta if delta is not None else None,
             'relative_change_vs_reference': delta / baseline if delta is not None and baseline > 0 else None})
     completed = sum(month['observed_completed_departures'] for month in months)
     delayed = sum(month['delayed_departures'] for month in months)
@@ -53,13 +54,17 @@ def compare(views, reference_period=None):
         'production_ready': False, 'limitations': ['Each source covers its reported-carrier archive subset, not every airport operation.',
             'Month length, flight volume, traffic mix and reporting coverage can differ.',
             'Rates exclude incomplete days and empty completed-flight denominators; exclusions are shown per month.',
+            'Each monthly date-resampling range describes variation among eligible dates in that selected month; ranges are not significance tests and do not establish a difference between months.',
             'Change is descriptive, not an improvement attribution, significance test, anomaly alert or future forecast.',
             'A zero/unavailable reference has no relative-change estimate; missing months are not interpolated.']}
 
 
-def prepare(states, output, reference_period=None):
-    host(); require(isinstance(states, list) and 2 <= len(states) <= 12, 'Two to twelve explicit states required')
+def prepare(states, output, reference_period=None, prepared_intakes=None):
+    host(); prepared_intakes = [] if prepared_intakes is None else prepared_intakes
+    require(isinstance(states, list) and isinstance(prepared_intakes, list)
+            and 2 <= len(states) + len(prepared_intakes) <= 12, 'Two to twelve explicit workload sources required')
     views = [load_workload(state, 'researcher') for state in states]
+    views.extend(load_prepared_intake(path) for path in prepared_intakes)
     result = compare(views, reference_period)
     target = new_output(output); target.mkdir(exist_ok=False)
     for name, value in [('source-views.json', sorted(views, key=lambda view: view['period'])), ('comparison.json', result)]:
@@ -71,9 +76,10 @@ def prepare(states, output, reference_period=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--state', type=Path, action='append', required=True)
+    parser.add_argument('--state', type=Path, action='append', default=[], help='State with a fixed workload-dashboard snapshot')
+    parser.add_argument('--prepared-intake', type=Path, action='append', default=[], help='Private receipt-bound workload intake directory')
     parser.add_argument('--reference-period'); parser.add_argument('--output', type=Path, required=True)
-    args = parser.parse_args(); print(json.dumps(prepare(args.state, args.output, args.reference_period), indent=2))
+    args = parser.parse_args(); print(json.dumps(prepare(args.state, args.output, args.reference_period, args.prepared_intake), indent=2))
 
 
 if __name__ == '__main__': main()
