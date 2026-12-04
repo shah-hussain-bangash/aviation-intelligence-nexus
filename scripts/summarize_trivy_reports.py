@@ -80,8 +80,8 @@ def main() -> int:
     parser.add_argument("--report", required=True, type=Path)
     parser.add_argument("--image", required=True, choices=("API", "web"))
     args = parser.parse_args()
-    counts, findings, unique_ids = summarize(args.report)
-    summary = render(args.image, counts, findings, unique_ids)
+    counts, findings, unique_ids, high_critical = summarize(args.report)
+    summary = render(args.image, counts, findings, unique_ids, high_critical)
     destination = os.environ.get("GITHUB_STEP_SUMMARY")
     if destination:
         with open(destination, "a", encoding="utf-8") as output:
