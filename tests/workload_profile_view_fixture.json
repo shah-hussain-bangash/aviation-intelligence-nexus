@@ -308,6 +308,22 @@
       "pooled_delay_fraction": 0.17355679702048418,
       "mean_daily_delay_fraction": 0.1852143510014494
     },
+    "overall_delay_fraction_interval": {
+      "method": "service_date_cluster_percentile_bootstrap",
+      "cluster_unit": "eligible_service_date",
+      "eligible_day_clusters": 29,
+      "replicates": 1000,
+      "seed": 42,
+      "percentile_range": [
+        2.5,
+        97.5
+      ],
+      "lower": 0.13622903581766924,
+      "upper": 0.2099355062913522,
+      "population_or_significance_claim": false,
+      "status": "estimated",
+      "minimum_day_clusters": 7
+    },
     "weekdays": [
       {
         "weekday": "Monday",
@@ -754,6 +770,7 @@
       "Observed reporting-carrier archive subset; not every airport operation.",
       "Incomplete days and zero completed-flight denominators are excluded from rates, never zero-filled.",
       "Pooled flight-weighted rate and unweighted mean daily rate have different denominators.",
+      "The overall interval resamples whole eligible dates and describes day-cluster variation in this selected month; it is not population coverage or a significance test.",
       "Weekday cohorts have unequal volume and few days; no causal or statistical-significance claim.",
       "No uncertainty calibration, future forecast, operational recommendation or airline approval."
     ]

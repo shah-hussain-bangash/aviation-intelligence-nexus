@@ -34,6 +34,9 @@ class WorkloadComparisonTests(unittest.TestCase):
         self.assertAlmostEqual(result['aggregate']['pooled_delay_fraction'], 143 / 870)
         self.assertAlmostEqual(month['delta_vs_reference_percentage_points'], 10)
         self.assertAlmostEqual(month['relative_change_vs_reference'], 1)
+        self.assertEqual(month['overall_delay_fraction_interval']['status'], 'estimated')
+        self.assertAlmostEqual(month['overall_delay_fraction_interval']['lower'], .2)
+        self.assertAlmostEqual(month['overall_delay_fraction_interval']['upper'], .2)
         self.assertEqual([row['calendar_days'] for row in result['months']], [31, 28])
 
     def test_zero_reference_has_absolute_but_no_relative_change(self):
@@ -83,3 +86,14 @@ class WorkloadComparisonTests(unittest.TestCase):
             before = (target / 'comparison.json').read_bytes()
             with patch('ml.workload_comparison.load_workload', side_effect=self.views), self.assertRaises(ValueError): prepare([Path('one'), Path('two')], target)
             self.assertEqual((target / 'comparison.json').read_bytes(), before)
+
+    def test_prepared_intake_can_join_read_only_monthly_states(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / '.local') as folder:
+            target = Path(folder) / 'mixed-source-comparison'
+            with patch('ml.workload_comparison.load_workload', return_value=self.views[0]), \
+                    patch('ml.workload_comparison.load_prepared_intake', return_value=self.views[1]):
+                result = prepare([Path('state')], target, prepared_intakes=[Path('intake')])
+            self.assertEqual(result['months'], 2)
+            saved = json.loads((target / 'comparison.json').read_bytes())
+            self.assertEqual([row['period'] for row in saved['months']], ['2025-01', '2025-02'])
+            self.assertEqual(saved['months'][1]['overall_delay_fraction_interval']['status'], 'estimated')
