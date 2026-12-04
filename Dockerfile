@@ -2,7 +2,8 @@ FROM python:3.14-slim@sha256:22eafb370920ad8b429e0aec3fff433e0669968519f5d60469d
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2
 WORKDIR /app
 COPY services/api/requirements-lock.txt /tmp/requirements-lock.txt
-RUN pip install --no-cache-dir -r /tmp/requirements-lock.txt && pip check \
+RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/* \
+    && pip install --no-cache-dir -r /tmp/requirements-lock.txt && pip check \
     && useradd --uid 10001 --create-home --user-group ain \
     && mkdir -p /app/.local && chown 10001:10001 /app/.local
 ARG RELEASE_REVISION=working-tree
@@ -23,7 +24,9 @@ CMD ["python","-m","uvicorn","services.api.main:app","--host","0.0.0.0","--port"
 
 FROM node:24-alpine@sha256:da569d43a16b0fb87cfd57abdbf55e8bf7175a19683ebca4328bbddb68061a4c AS web
 WORKDIR /app
-RUN addgroup -g 10001 ain && adduser -D -u 10001 -G ain ain
+RUN apk upgrade --no-cache \
+    && addgroup -g 10001 ain && adduser -D -u 10001 -G ain ain \
+    && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 ARG RELEASE_REVISION=working-tree
 LABEL org.opencontainers.image.revision=$RELEASE_REVISION
 COPY apps/web apps/web
