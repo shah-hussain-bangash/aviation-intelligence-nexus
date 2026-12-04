@@ -3,7 +3,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 OMP_NUM_THREADS=2 OPENBLAS_NUM_
 WORKDIR /app
 COPY services/api/requirements-lock.txt /tmp/requirements-lock.txt
 RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/* \
-    && pip install --no-cache-dir -r /tmp/requirements-lock.txt && pip check \
+    && python -m pip uninstall -y setuptools msgpack urllib3 \
+    && python -m pip install --no-cache-dir -r /tmp/requirements-lock.txt \
+    && python -c "import importlib.metadata as m; expected={'setuptools':'78.1.1','msgpack':'1.2.3','urllib3':'2.8.0'}; assert all(m.version(k)==v for k,v in expected.items()), 'pinned runtime package verification failed'" \
+    && python -m pip check \
     && useradd --uid 10001 --create-home --user-group ain \
     && mkdir -p /app/.local && chown 10001:10001 /app/.local
 ARG RELEASE_REVISION=working-tree
