@@ -1,4 +1,4 @@
-FROM python:3.14-slim@sha256:9aaa474097d094040649f2162a627c0049b408f52138d980916788d80f04802f AS api
+FROM python:3.14-slim@sha256:22eafb370920ad8b429e0aec3fff433e0669968519f5d60469d83729c138b28b AS api
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2
 WORKDIR /app
 COPY services/api/requirements-lock.txt /tmp/requirements-lock.txt
@@ -21,7 +21,7 @@ USER 10001:10001
 EXPOSE 8002
 CMD ["python","-m","uvicorn","services.api.main:app","--host","0.0.0.0","--port","8002","--workers","1","--log-config","infra/request-logging.json","--no-access-log"]
 
-FROM node:24-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5 AS web
+FROM node:24-alpine@sha256:da569d43a16b0fb87cfd57abdbf55e8bf7175a19683ebca4328bbddb68061a4c AS web
 WORKDIR /app
 RUN addgroup -g 10001 ain && adduser -D -u 10001 -G ain ain
 ARG RELEASE_REVISION=working-tree
