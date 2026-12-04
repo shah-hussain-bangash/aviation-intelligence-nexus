@@ -10,7 +10,7 @@ RUN apt-get update && apt-get upgrade -y --no-install-recommends \
     && python -m pip check \
     && if [ -d /usr/lib/python3/dist-packages ]; then find /usr/lib/python3/dist-packages -mindepth 1 -maxdepth 1 -type d \( -iname 'setuptools*' -o -iname 'pkg_resources*' -o -iname 'msgpack*' -o -iname 'urllib3*' -o -iname 'wheel*' -o -iname 'jaraco.context*' \) -exec rm -rf {} +; rm -rf /usr/lib/python3/dist-packages/jaraco/context; fi \
     && rm -rf /usr/local/lib/python3.14/site-packages/pip /usr/local/lib/python3.14/site-packages/pip-*.dist-info /usr/local/lib/python3.14/ensurepip/_bundled/setuptools-*.whl /usr/local/lib/python3.14/ensurepip/_bundled/pip-*.whl /usr/local/bin/pip /usr/local/bin/pip3 /usr/local/bin/pip3.14 \
-    && python -c "import importlib.metadata as m, importlib.util; expected={'setuptools':'78.1.1','msgpack':'1.2.3','urllib3':'2.8.0'}; assert all(m.version(k)==v for k,v in expected.items()), 'pinned runtime package verification failed'; assert importlib.util.find_spec('pip') is None, 'pip should not be in the runtime image'" \
+    && python -c "import importlib.metadata as m, importlib.util; expected={'setuptools':'78.1.1','msgpack':'1.2.3','urllib3':'2.8.0','jaraco.context':'6.1.0','wheel':'0.46.2'}; assert all(m.version(k)==v for k,v in expected.items()), 'pinned runtime package verification failed'; assert importlib.util.find_spec('pip') is None, 'pip should not be in the runtime image'" \
     && useradd --uid 10001 --create-home --user-group ain \
     && mkdir -p /app/.local && chown 10001:10001 /app/.local
 ARG RELEASE_REVISION=working-tree
