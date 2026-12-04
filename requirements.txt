@@ -7,3 +7,6 @@ scikit-learn==1.9.1
 joblib==1.6.0
 argon2-cffi==25.1.0
 cryptography==50.0.2
+setuptools==78.1.1
+msgpack==1.2.3
+urllib3==2.8.0
