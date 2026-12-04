@@ -15,13 +15,14 @@ import sys
 SEVERITIES = ("CRITICAL", "HIGH", "MEDIUM", "LOW", "UNKNOWN")
 
 
-def summarize(path: Path) -> tuple[Counter[str], int, int]:
+def summarize(path: Path) -> tuple[Counter[str], int, int, list[tuple[str, str, str, str, str]]]:
     report = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(report, dict) or not isinstance(report.get("Results"), list):
         raise ValueError("Trivy report must contain a Results array")
     counts: Counter[str] = Counter({severity: 0 for severity in SEVERITIES})
     findings = 0
     identifiers: set[str] = set()
+    high_critical: set[tuple[str, str, str, str, str]] = set()
     for result in report["Results"]:
         if not isinstance(result, dict):
             raise ValueError("Each Trivy result must be an object")
@@ -34,23 +35,43 @@ def summarize(path: Path) -> tuple[Counter[str], int, int]:
             severity = item.get("Severity")
             if not isinstance(severity, str) or severity.upper() not in counts:
                 severity = "UNKNOWN"
-            counts[severity.upper()] += 1
+            severity = severity.upper()
+            counts[severity] += 1
             findings += 1
             identifier = item.get("VulnerabilityID")
             if isinstance(identifier, str) and identifier.strip():
-                identifiers.add(identifier.strip())
-    return counts, findings, len(identifiers)
+                identifier = identifier.strip()
+                identifiers.add(identifier)
+            else:
+                identifier = "unidentified"
+            if severity in ("CRITICAL", "HIGH"):
+                high_critical.add((severity, identifier, str(item.get("PkgName") or "unknown"),
+                    str(item.get("InstalledVersion") or "unknown"), str(item.get("FixedVersion") or "not stated")))
+    ordered = sorted(high_critical, key=lambda row: (0 if row[0] == "CRITICAL" else 1, *row[1:]))
+    return counts, findings, len(identifiers), ordered
 
 
-def render(image: str, counts: Counter[str], findings: int, unique_ids: int) -> str:
+def markdown_cell(value: str) -> str:
+    return value.replace("|", "\\|").replace("\r", " ").replace("\n", " ")
+
+
+def render(image: str, counts: Counter[str], findings: int, unique_ids: int,
+           high_critical: list[tuple[str, str, str, str, str]]) -> str:
     rows = "\n".join(f"| {severity.title()} | {counts[severity]} |" for severity in SEVERITIES)
+    detail_rows = "\n".join(
+        "| " + " | ".join(markdown_cell(value) for value in item) + " |" for item in high_critical
+    ) or "| — | — | — | — | — |"
     return (
         f"### Trivy report summary — {image}\n\n"
         f"Reported finding occurrences: **{findings}**; distinct vulnerability IDs: **{unique_ids}**.\n\n"
         "| Severity | Findings |\n| --- | ---: |\n"
         f"{rows}\n\n"
-        "Report-only summary. It does not determine exploitability or release readiness; "
-        "use the retained JSON artifact for triage.\n"
+        "#### Critical and High package findings\n\n"
+        "| Severity | ID | Package | Installed | Fixed version |\n"
+        "| --- | --- | --- | --- | --- |\n"
+        f"{detail_rows}\n\n"
+        "Report-only summary. These are scanner findings, not exploitability or release decisions; "
+        "use the retained JSON artifact for full triage.\n"
     )
 
 
