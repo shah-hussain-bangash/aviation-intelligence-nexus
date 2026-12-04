@@ -102,6 +102,10 @@ jobs:
           output: ${{ runner.temp }}/ain-web-trivy.json
           severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
           exit-code: '0'
+      - name: Summarize Trivy findings (report-only)
+        run: |
+          python scripts/summarize_trivy_reports.py --image API --report "$RUNNER_TEMP/ain-api-trivy.json"
+          python scripts/summarize_trivy_reports.py --image web --report "$RUNNER_TEMP/ain-web-trivy.json"
       - name: Retain built image inventories
         uses: actions/upload-artifact@v7
         with:
