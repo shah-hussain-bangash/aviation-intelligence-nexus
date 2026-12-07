@@ -1,0 +1,15 @@
+{
+  "format": "ain-readiness-catalog-integrity-review-v1",
+  "checked_at": "2026-12-07T09:07:53.789310+00:00",
+  "catalog_assessment_date": "2026-11-30",
+  "source_revision": "548cd20ca4b52416f8c1395610043b7f26a4033a",
+  "requirements_total": 24,
+  "rows_with_integrity_verified_evidence": 23,
+  "cited_evidence_unavailable": 0,
+  "rows_without_evidence": ["P24"],
+  "production_requirements_open": 24,
+  "production_requirements_accepted": 0,
+  "production_ready": false,
+  "scope": "Read-only infra.readiness.assessment with AIN_RELEASE_REVISION pinned. Verifies the catalog baseline and fingerprints for allowlisted public Markdown/JSON citations. Does not re-review implementation claims, rerun requirement tests, assess current runtime health, verify human or organizational approvals, or establish production qualification."
+}
+
