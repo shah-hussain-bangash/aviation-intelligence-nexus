@@ -16,6 +16,10 @@ Phase 2 now includes a [daily origin-workload contract](AIRPORT_WORKLOAD_DATA_CO
 | 6. Production platform | Local configuration/identity/audit foundations, Docker/native checks, observer and isolated backup/recovery evidence | Choose hosting and workload/owners; implement HTTPS/private networking, managed identity/MFA, managed secrets, database availability, protected audit, owned alerts and independent/off-site backup/key recovery. Continue local preparation until cloud resources/deployment are explicitly authorized. |
 | 7. Final qualification | Source/unit/integration checks and scoped local execution receipts | Qualify the final release revision: deployed critical journeys, original-user access, security/privacy review, representative load, accessibility, monitored outage/rollback/recovery and accountable acceptance. Passing development tests alone closes none of these production gates. |
 
+## GenAI review navigation increment — 30 November 2026
+
+The offline generated-answer review page can now move cyclically to the next pending evaluable case, while skipping unavailable cases and already declared reviews. A blank synthetic preview retained all 22 evaluable cases as pending and two unavailable cases separately. No human ratings were entered; genuine review is still required.
+
 ## Development begun in this increment
 
 [Research case workflow API](RESEARCH_CASE_WORKFLOW.md): create an owner-bound case from an exact saved prediction version, append notes, record a closing research outcome and inspect persisted history. Creation retries use an idempotency key; edits require the observed case version. The source prediction snapshot remains attached even if the original history row later disappears.
