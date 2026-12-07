@@ -1,0 +1,90 @@
+# Portfolio review — 7 December 2026
+
+## Review identity
+
+- Repository: [`shah-hussain-bangash/aviation-intelligence-nexus`](https://github.com/shah-hussain-bangash/aviation-intelligence-nexus)
+- Reviewed feature-branch base: `a7f0f6290d4a8aa9f12aa096967577471a4e5a60` (2026-12-07)
+- Code and portfolio changes verified locally: `83548e138d63a189a28aa00db48fdba3748a917a`
+- Main branch observed during this review: `21c5b7c35b16ed5083bd4818924694a683d7024b`; the reviewed feature work is not in that main revision.
+- Current running dashboard revision: **not verified**. Docker access was unavailable in this review environment; no deployment was restarted, rebuilt, or changed.
+
+The verification commit changes only the README and adds the draft RAG review packet. It does not change the application, data, model artifacts, credentials, or service configuration. The local review branch is `portfolio/flagship-overhaul`. These changes have not been pushed or merged.
+
+## Portfolio summary
+
+Aviation Intelligence Nexus is an independent, local aviation research prototype. It combines historical BTS ingestion and lineage, chronological delay experiments, retrieval and optional local-model answers, a bounded research agent, and synthetic gate-optimization proposals. The README was shortened to foreground those measured work areas and link directly to evidence and limits.
+
+It is not an Emirates or other airline system. The source data is historical U.S. domestic data. Gate scenarios are synthetic. No result establishes UAE transfer, airline operational suitability, safety acceptance, business savings, or production readiness.
+
+## Source inspection findings
+
+### Data science and evaluation
+
+- `ml/experiment_v2.json`, the v2 training/evaluation code, and [`DELAY_V2.md`](DELAY_V2.md) record training on January–March 2025, selection on April, and a single May test evaluation. The report contains both prior comparisons and confusion counts. May precision is 30.22%, recall is 74.21%, with 241,732 false alerts at the demonstration threshold. The rate is explicitly unsuitable for unqualified operations.
+- [`DELAY_DURATION_REGRESSION.md`](DELAY_DURATION_REGRESSION.md) preserves a distinct, failed duration-regression result and severe-delay underprediction. It is not deployed.
+- [`JUNE_EVALUATION_PLAN.md`](JUNE_EVALUATION_PLAN.md) and its consumed attempt show that the single June evaluation has already been used. The previously analyzed months are not a new untouched holdout. This review did not train, retune, recalibrate, refit, or evaluate a model.
+- Existing reports provide engineering metrics but do not establish point-in-time schedule availability, seasonal/prospective reliability, statistical significance, UAE transfer, or airline business value. A new comparison needs a governed objective, authorized source with availability metadata, and a fresh chronological test period.
+
+### Retrieval, generation, and agents
+
+- `rag/service.py` combines dense and TF-IDF retrieval, returns source-line references, and can abstain when its evidence gate finds no passages. Optional generation is local Ollama. The output validator checks claim shape, citation IDs, exact quote inclusion, and whether claim numbers occur in their quote. The source explicitly says those checks do **not** prove entailment or semantic correctness.
+- [`RAG_GENERATION_DIAGNOSTICS.md`](RAG_GENERATION_DIAGNOSTICS.md) describes a historical 24-case development run, 14/16 evaluable gold quotes present, two unavailable/rejected cases, and retained semantic failures. All 24 were still awaiting human semantic review. This was maintainer-observed development evidence, not an independent benchmark.
+- [`GENERATION_REVIEW_PACKET_2026-12-07.md`](GENERATION_REVIEW_PACKET_2026-12-07.md) adds eight newly worded, source-bound candidate questions and a review rubric. It is explicitly draft, unexecuted, unfrozen, and pending human editorial approval. Its proposed answers are not independent gold labels.
+- Agent tests and workflow documents cover permitted tools, saved checkpoints, bounded retries, source citations, owner/role checks, and failure handling. Automated fixture coverage does not establish that a real analyst finds the full journey useful. No live local-model answer or user browser journey was run in this review.
+
+### Reproducible connected journey
+
+The repo contains `pipelines.verify_case_journey`, which creates a new isolated state and records a versioned `report.json`. Its default mode is intentionally a deterministic fixture journey: prediction and Q&A use fixtures, and the workflow's synthetic reviews are not genuine user ratings. Existing `tests/test_case_journey.py::test_combined_api_journey_pins_history_review_and_restart` checks the connected API path, evidence snapshots, agent review, synthetic gate proposal, closing outcome, and reload.
+
+From a configured checkout, run the default fixture into a fresh private path:
+
+```powershell
+.\.venv\Scripts\python.exe -m pipelines.verify_case_journey .local\portfolio-journeys\fixture-run-001
+```
+
+For a later real local-model journey, the same CLI has explicit `--live-ai --live-rag` flags, and `--live-prediction --model-sha256 <trusted artifact hash>` for copying and running a registered historical model inside the new isolated state. Confirm those local model/artifact dependencies and choose a new output name first. The script does not query the primary database and refuses existing outputs. Even a successful run checks provenance and mechanical evidence only; it does not establish semantic quality or human usefulness. No such live journey or revision-bound screenshot was captured for this review.
+
+### Operations research and release
+
+- [`GATE_OPTIMIZATION.md`](GATE_OPTIMIZATION.md), `optimization/gates.py`, and `tests/test_gates.py` describe a synthetic-only mixed-integer solver, an independent feasibility checker, a greedy comparison, a 0–60 minute buffer, aircraft-size compatibility, three-second solver time limit, and explicit solver status/runtime reporting. Existing tests cover a longer buffer, no compatible gate (explicit unassignment), invalid/conflicting plans, a time-limited feasible candidate, fractional result refusal, an exhaustive small-case oracle, persistence, and viewer restrictions. Costs are invented units; the optimizer never applies an allocation.
+- [`SEVEN_PHASE_DELIVERY_PLAN.md`](SEVEN_PHASE_DELIVERY_PLAN.md) still has all seven exit gates open. Foundations and local rehearsals exist, but objective/data governance, human review, external acceptance, chosen production platform, and exact-release qualification are not complete.
+- The repository CI workflow is defined in `.github/workflows/checks.yml`; it runs source/Node checks, Windows/Linux Python 3.14 suites, and a Linux container smoke job. GitHub reports no workflow runs for reviewed base `a7f0f62`. Run [#259](https://github.com/shah-hussain-bangash/aviation-intelligence-nexus/actions/runs/47761644438) passed all four jobs on PR #85's original head `e255d36c26274884daeab4e6f82fb8a3ff28dd0b`; that is historical CI evidence and does not qualify this local commit. There is no hosted CI result for local commit `83548e1` because it was not pushed.
+
+## Checks run in this review
+
+All checks below ran from the clean isolated worktree on commit `83548e138d63a189a28aa00db48fdba3748a917a` on Windows, 7 December 2026. The source validator reports that it is an integrity/source check, not release acceptance.
+
+| Check | Command or method | Result |
+| --- | --- | --- |
+| Source/integrity validation | `npm.cmd run check` | **Passed**; 678 files checked. |
+| Dashboard/proxy/startup/review tests | `npm.cmd run test:web` | **Passed**; 224 passed, 0 failed. |
+| Full Python suite | Python 3.14 environment: `python -m unittest discover -s tests -v`, with BLAS/OpenMP threads bounded to 2 and inherited Git config overrides cleared | **Passed**; 1,054 passed, 0 failed, 1 skipped in 443.3 seconds. The skipped symlink test reports that the OS did not allow test symlink creation. |
+| Gate solver coverage | Included in the full Python suite (`tests/test_gates.py`) | **Passed**; all six gate solver tests and both API tests passed. |
+
+The worktree's `.venv` was absent, so `npm.cmd test` was not invoked as one wrapper command. The equivalent source check, Node suite, and complete Python discovery were run separately; the Python interpreter was the existing project environment from the neighboring original checkout, while the current worktree was the test working directory. No project source was written to that original checkout by this review.
+
+An initial Python attempt on this review also ran before the worktree was clean and inherited invalid `GIT_CONFIG_*` overrides and unrestricted OpenBLAS thread settings. It recorded failures/errors and was not accepted as verification. After committing the change and clearing those environment overrides, the clean complete run above passed. The initial failed run was not relabeled as a pass.
+
+No hosted workflow, Docker build, deployed dashboard request, local Ollama generation, browser screenshot, data ingestion, model experiment, or production recovery was run for this review.
+
+## Remaining work, ordered by dependency
+
+| Priority / area | State | Next evidence needed | Class |
+| --- | --- | --- | --- |
+| 1. Phase 1 — analyst journey | Local workflow/test foundations exist; intended-user end-to-end review is open. | Run the documented fixture journey for reproducibility, then open the same revision in the analyst's signed-in local dashboard, walk all five components, and record the real review in the existing packet. Do not substitute agent-authored ratings. | Local verification + human review |
+| 2. Phase 2 — data science | Existing historical model runs are preserved; current objective and timely source are not approved. | Agree decision user/objective and source rights, define input availability and label policy, then prepare a genuinely new chronological test period. Never retune on May or repeat the consumed June attempt. | External data/objective decision + local engineering |
+| 3. Phase 3 — RAG quality | Old development suite has semantic failures; new packet is draft. | Human-edit P27–P34, freeze packet and corpus hashes, run once against the declared local model/revision, preserve unavailable outputs, then obtain independent semantic review. | Human review + local model availability |
+| 4. Phase 4 — agent acceptance | Bounded agent and synthetic workflow tests exist; useful authority/scope acceptance is open. | Review a real analyst journey, interruptions, role boundaries, cited findings, and outcomes at one exact revision. Keep operational actions disabled. | Human/authority review |
+| 5. Phase 5 — optimization | Synthetic feasibility/solver checks exist. | Obtain authorized representative constraints and domain review; add only evidenced constraints and compare against documented baselines. | External data/domain review + local engineering |
+| 6. Phase 6 — production platform | Local identity, monitoring, container and recovery foundations exist. | Choose platform and accountable operators; implement and exercise managed identity/MFA, HTTPS, private networking, protected secrets/audit, external alerts, independent backup and key recovery. | Platform decision + production engineering |
+| 7. Phase 7 — release qualification | The code commit passed local suites; no current hosted/deployed identity is established. | Push through the approved review path, obtain hosted CI on the exact commit, then qualify accessibility, representative load, security, critical journeys, monitored failure, rollback/restore, and accountable sign-off in the selected environment. | External CI + production acceptance |
+
+### Short-term local follow-ups
+
+1. Have a human approve or correct the draft RAG questions and expected answers before freezing any benchmark.
+2. Review and reconcile the latest release-readiness checklist against current evidence; do not treat its 21 November date or historic open count as current verification.
+3. Capture sanitized, dated screenshots only after observing the intended journey at a known running revision. The repository's prototype screenshot is not evidence of the currently deployed build.
+4. Publish this local review branch through the user's chosen GitHub review flow; no push, merge, or deployment was performed here.
+
+No phase is declared complete by this review. The project remains a research portfolio prototype, not a production-grade airline system.
+
