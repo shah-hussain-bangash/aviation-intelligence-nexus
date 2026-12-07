@@ -254,7 +254,7 @@
       "evidence": [
         {
           "path": "docs/KNOWLEDGE_STUDIO.md",
-          "sha256": "d521b79b236863ea304819e334eebc9baf4b9d5a6f3973b6a7ec340bb63739b5"
+          "sha256": "2d8654ccecb5319b4030840d9c879c0f67b2795a7c5869616ecdbf955cd46fe4"
         },
         {
           "path": "docs/reports/Knowledge_Demo.json",
