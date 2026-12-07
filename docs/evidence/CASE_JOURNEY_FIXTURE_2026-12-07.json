@@ -1,0 +1,94 @@
+{
+  "format": "ain-combined-case-journey-v1",
+  "checked_at": "2026-12-07T12:25:28.317494+04:00",
+  "source_revision": "b18566e6645abd0a506d5e7aed4c2fe303b3447b",
+  "passed": true,
+  "synthetic_only": true,
+  "transport": "in_process_asgi_testclient",
+  "scope": "Synthetic accounts, reviews and gates; historical research scenarios, fixed public project evidence, and actual prediction only when explicitly requested. Not airline operations.",
+  "checks": {
+    "anonymous_denied": true,
+    "login_journey-owner": true,
+    "saved_prediction_pin": true,
+    "csrf_denied": true,
+    "worker_unavailable_refuses_submission": true,
+    "submission_replay_same_job": true,
+    "captured_case_pin": true,
+    "claimed_owned_bound_job": true,
+    "automated_coverage": true,
+    "pending_draft_not_attachable": true,
+    "changed_report_pin_denied": true,
+    "explicit_needs_changes_review": true,
+    "stale_case_edit_denied": true,
+    "attachment_replay_no_duplicate": true,
+    "closed_case_write_denied": true,
+    "retained_agent_exact_pin": true,
+    "all_retained_links_readable": true,
+    "missing_case_store_fail_closed": true,
+    "dependency_recovered_unchanged": true,
+    "login_journey-other": true,
+    "other_admin_private_case_denied": true,
+    "login_journey-viewer": true,
+    "viewer_private_records_denied": true,
+    "viewer_review_and_case_writes_denied": true,
+    "no_provider_or_planner_execution": true,
+    "new_application_instance_preserves_closed_case": true,
+    "source_unchanged": true
+  },
+  "trace": [
+    {
+      "version": 1,
+      "status": "open",
+      "action": "opened",
+      "case_sha256": "e0a624515489ead5ec5f2d8b8ab80391065a583d409a1eb79b8f3fb22112c219"
+    },
+    {
+      "version": 2,
+      "status": "open",
+      "action": "note",
+      "case_sha256": "b17be27148a41b7254ecbf6ed4297097d289c3268a6f519aa9cb6cf36140560c"
+    },
+    {
+      "version": 3,
+      "status": "open",
+      "action": "evidence",
+      "case_sha256": "c2c1d80c4740d1003ea1fa8ac91de6359da6006d5a377dde3f4bedf30a7c9219"
+    },
+    {
+      "version": 4,
+      "status": "open",
+      "action": "agent",
+      "case_sha256": "153b71c94a4ebd50344dcb491f153995328d9de1c97a7a21b70bcbd1cae0236e"
+    },
+    {
+      "version": 5,
+      "status": "open",
+      "action": "gate",
+      "case_sha256": "51cda0b2a2f3f20dd78d09abd5ad2836335e71ab6ab180179042a8cf74b8e0c9"
+    },
+    {
+      "version": 6,
+      "status": "closed",
+      "action": "close",
+      "case_sha256": "40380b192af729143741442bb6383185083cfc220818815ea9be9ac3253ba337"
+    }
+  ],
+  "captured_case_sha256": "c2c1d80c4740d1003ea1fa8ac91de6359da6006d5a377dde3f4bedf30a7c9219",
+  "final_case_sha256": "40380b192af729143741442bb6383185083cfc220818815ea9be9ac3253ba337",
+  "report_sha256": "71a0adb9a36754147620678695a2058b1020fd3785e0a5413ab5b2f0cee80fae",
+  "provider_calls": {
+    "planner": 0,
+    "generator": 0,
+    "tools": 0
+  },
+  "prediction_fixture": true,
+  "prediction_inference_executed": false,
+  "qa_fixture": true,
+  "retrieval_executed": false,
+  "qa_generation_executed": false,
+  "genuine_human_acceptance": false,
+  "primary_database_accessed": false,
+  "deployment_performed": false,
+  "production_ready": false
+}
+
