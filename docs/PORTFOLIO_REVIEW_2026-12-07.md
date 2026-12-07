@@ -6,6 +6,7 @@
 - Reviewed feature-branch base: `a7f0f6290d4a8aa9f12aa096967577471a4e5a60` (2026-12-07)
 - Code and portfolio changes verified locally: `83548e138d63a189a28aa00db48fdba3748a917a`
 - Published GitHub review branch: `portfolio/flagship-overhaul` (the four reviewed files were compared with the local worktree and matched; GitHub's file API created separate remote commit IDs).
+- Review: [draft PR #86](https://github.com/shah-hussain-bangash/aviation-intelligence-nexus/pull/86), targeting the existing feature branch `integration/workload-review-signals`; it remains open, unmerged, and undeployed.
 - Main branch observed during this review: `21c5b7c35b16ed5083bd4818924694a683d7024b`; the reviewed feature work is not in that main revision.
 - Current running dashboard revision: **not verified**. Docker access was unavailable in this review environment; no deployment was restarted, rebuilt, or changed.
 
@@ -49,7 +50,7 @@ For a later real local-model journey, the same CLI has explicit `--live-ai --liv
 
 - [`GATE_OPTIMIZATION.md`](GATE_OPTIMIZATION.md), `optimization/gates.py`, and `tests/test_gates.py` describe a synthetic-only mixed-integer solver, an independent feasibility checker, a greedy comparison, a 0–60 minute buffer, aircraft-size compatibility, three-second solver time limit, and explicit solver status/runtime reporting. Existing tests cover a longer buffer, no compatible gate (explicit unassignment), invalid/conflicting plans, a time-limited feasible candidate, fractional result refusal, an exhaustive small-case oracle, persistence, and viewer restrictions. Costs are invented units; the optimizer never applies an allocation.
 - [`SEVEN_PHASE_DELIVERY_PLAN.md`](SEVEN_PHASE_DELIVERY_PLAN.md) still has all seven exit gates open. Foundations and local rehearsals exist, but objective/data governance, human review, external acceptance, chosen production platform, and exact-release qualification are not complete.
-- The repository CI workflow is defined in `.github/workflows/checks.yml`; it runs source/Node checks, Windows/Linux Python 3.14 suites, and a Linux container smoke job. GitHub reports no workflow runs for reviewed base `a7f0f62`. Run [#259](https://github.com/shah-hussain-bangash/aviation-intelligence-nexus/actions/runs/47761644438) passed all four jobs on PR #85's original head `e255d36c26274884daeab4e6f82fb8a3ff28dd0b`; that is historical CI evidence and does not qualify this review. The exact locally tested SHA `83548e1` is not the remote API-created commit SHA; hosted checks for the published review branch are a separate result and must be inspected there.
+- The repository CI workflow is defined in `.github/workflows/checks.yml`; it runs source/Node checks, Windows/Linux Python 3.14 suites, and a Linux container smoke job. GitHub reports no workflow runs for reviewed base `a7f0f62`. Run [#259](https://github.com/shah-hussain-bangash/aviation-intelligence-nexus/actions/runs/47761644438) passed all four jobs on PR #85's original head `e255d36c26274884daeab4e6f82fb8a3ff28dd0b`; that is historical CI evidence and does not qualify this review. The exact locally tested SHA `83548e138d63a189a28aa00db48fdba3748a917a` is not the remote API-created commit SHA; inspect the hosted checks for [draft PR #86](https://github.com/shah-hussain-bangash/aviation-intelligence-nexus/pull/86) separately.
 
 ## Checks run in this review
 
@@ -85,7 +86,7 @@ No hosted workflow, Docker build, deployed dashboard request, local Ollama gener
 1. Have a human approve or correct the draft RAG questions and expected answers before freezing any benchmark.
 2. Review and reconcile the latest release-readiness checklist against current evidence; do not treat its 21 November date or historic open count as current verification.
 3. Capture sanitized, dated screenshots only after observing the intended journey at a known running revision. The repository's prototype screenshot is not evidence of the currently deployed build.
-4. Review the GitHub draft PR for `portfolio/flagship-overhaul`; merge and deployment remain separate decisions.
+4. Review [draft PR #86](https://github.com/shah-hussain-bangash/aviation-intelligence-nexus/pull/86); merge and deployment remain separate decisions.
 
 No phase is declared complete by this review. The project remains a research portfolio prototype, not a production-grade airline system.
 
