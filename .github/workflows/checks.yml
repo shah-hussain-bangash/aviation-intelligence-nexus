@@ -38,6 +38,17 @@ jobs:
           python-version: '3.14'
           cache: pip
           cache-dependency-path: services/api/requirements-lock.txt
+      - name: Generate API Python lock inventory
+        if: matrix.os == 'ubuntu-latest'
+        run: python scripts/generate_api_sbom.py --output "$RUNNER_TEMP/ain-api-python-lock.spdx.json"
+      - name: Retain API Python lock inventory
+        if: always() && matrix.os == 'ubuntu-latest'
+        uses: actions/upload-artifact@v7
+        with:
+          name: api-python-lock-spdx
+          path: ${{ runner.temp }}/ain-api-python-lock.spdx.json
+          if-no-files-found: warn
+          retention-days: 14
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -61,6 +72,58 @@ jobs:
         with:
           python-version: '3.14'
       - run: docker compose -p ain-ci build api web
+      - name: Generate API image inventory
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56
+        with:
+          image: ain-api:local
+          output-file: ${{ runner.temp }}/ain-api-image.spdx.json
+          upload-artifact: false
+          upload-release-assets: false
+      - name: Generate web image inventory
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56
+        with:
+          image: ain-web:local
+          output-file: ${{ runner.temp }}/ain-web-image.spdx.json
+          upload-artifact: false
+          upload-release-assets: false
+      - name: Scan API image for known vulnerabilities
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          image-ref: ain-api:local
+          format: json
+          output: ${{ runner.temp }}/ain-api-trivy.json
+          severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
+          exit-code: '0'
+      - name: Scan web image for known vulnerabilities
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          image-ref: ain-web:local
+          format: json
+          output: ${{ runner.temp }}/ain-web-trivy.json
+          severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
+          exit-code: '0'
+      - name: Summarize Trivy findings (report-only)
+        run: |
+          python scripts/summarize_trivy_reports.py --image API --report "$RUNNER_TEMP/ain-api-trivy.json"
+          python scripts/summarize_trivy_reports.py --image web --report "$RUNNER_TEMP/ain-web-trivy.json"
+      - name: Retain built image inventories
+        uses: actions/upload-artifact@v7
+        with:
+          name: ain-container-image-spdx
+          path: |
+            ${{ runner.temp }}/ain-api-image.spdx.json
+            ${{ runner.temp }}/ain-web-image.spdx.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Retain built image vulnerability reports
+        uses: actions/upload-artifact@v7
+        with:
+          name: ain-container-image-trivy
+          path: |
+            ${{ runner.temp }}/ain-api-trivy.json
+            ${{ runner.temp }}/ain-web-trivy.json
+          if-no-files-found: error
+          retention-days: 14
       - run: docker compose -p ain-ci up -d --wait --wait-timeout 90 api web
       - run: python -m infra.verify_deployment --project ain-ci --port 8090
       - run: docker compose -p ain-ci exec -T api python -m services.api.configuration

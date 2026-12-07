@@ -31,8 +31,26 @@ class WorkloadProfileTests(unittest.TestCase):
         result = analyze(fixture()); overall = result['overall']
         self.assertEqual(overall['eligible_days'], 2); self.assertAlmostEqual(overall['pooled_delay_fraction'], .14)
         self.assertAlmostEqual(overall['mean_daily_delay_fraction'], .30)
+        interval = result['overall_delay_fraction_interval']
+        self.assertEqual(interval['status'], 'insufficient_day_clusters')
+        self.assertEqual(interval['eligible_day_clusters'], 2)
+        self.assertIsNone(interval['lower']); self.assertIsNone(interval['upper'])
         self.assertEqual(result['highest_delayed_count_day']['service_date'], '2025-01-02')
         self.assertEqual(result['highest_delay_fraction_day']['service_date'], '2025-01-01')
+
+    def test_day_cluster_interval_is_deterministic_and_bounded(self):
+        value = fixture()
+        for index, row in enumerate(value['daily'][2:7], 1):
+            row.update(reported_records=10, observed_completed_departures=10, delayed_departures=index)
+        value['totals'] = {key: sum(row[key] for row in value['daily']) for key in value['totals']}
+        first = analyze(value)['overall_delay_fraction_interval']
+        second = analyze(value)['overall_delay_fraction_interval']
+        self.assertEqual(first, second)
+        self.assertEqual(first['status'], 'estimated')
+        self.assertEqual(first['eligible_day_clusters'], 7)
+        self.assertGreaterEqual(first['lower'], 0)
+        self.assertLessEqual(first['upper'], 1)
+        self.assertLessEqual(first['lower'], first['upper'])
 
     def test_weekday_counts_rates_and_empty_cohorts(self):
         weekdays = {row['weekday']: row for row in analyze(fixture())['weekdays']}
