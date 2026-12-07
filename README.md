@@ -33,6 +33,14 @@ npm.cmd test
 
 The combined launcher serves the dashboard at `http://127.0.0.1:8080` and API at `http://127.0.0.1:8002`. `npm.cmd test` runs source validation, dashboard tests, and Python tests. See [development setup and checks](docs/DEVELOPMENT.md) and [local identity](docs/LOCAL_IDENTITY.md). Do not expose the local HTTP services to a network.
 
+To reproduce the connected research journey without touching existing service data, run the deterministic fixture into a new output directory:
+
+```powershell
+.\.venv\Scripts\python.exe -m pipelines.verify_case_journey .local\portfolio-journeys\fixture-run-001
+```
+
+The report covers the saved prediction and evidence links, case review, bounded-agent record, synthetic gate proposal and close/reload path. It uses fixture prediction and Q&A plus synthetic accounts/reviews/gates; it does not run model inference, retrieval, LLM generation, a real browser session, or human review. See the [dated run evidence](docs/evidence/CASE_JOURNEY_FIXTURE_2026-12-07.json) and [portfolio review](docs/PORTFOLIO_REVIEW_2026-12-07.md) for its exact scope and limitations.
+
 ## Technical map
 
 | Area | Source and evidence |
