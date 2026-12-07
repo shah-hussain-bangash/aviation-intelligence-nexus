@@ -69,7 +69,7 @@ def assess(packet,packet_hash,value):
         'scope':'Unsigned reviewer declarations only; no case, account or model was changed.'}
 
 
-def prepare(journey_path,journey_hash,output):
+def load_packet(journey_path,journey_hash):
     host();journey_path=local(journey_path)
     require(journey_path.is_relative_to(ROOT/'.local') and journey_path.name=='report.json','Use a private rehearsal report.json')
     receipt,observed=read_json(journey_path,journey_hash)
@@ -83,9 +83,14 @@ def prepare(journey_path,journey_hash,output):
         attached=db.execute('SELECT snapshot_json FROM case_agents WHERE case_id=? AND agent_run_id=?',
             (row['id'],receipt.get('agent_run_id'))).fetchone()
         require(attached is not None,'Retained agent snapshot unavailable');run=json.loads(attached[0])
-    packet=validate_packet({'format':'ain-case-usefulness-packet-v1','receipt_file_sha256':observed,
+    return validate_packet({'format':'ain-case-usefulness-packet-v1','receipt_file_sha256':observed,
         'receipt':receipt,'case':case,'run':run,'evidence':report_evidence(run),
         'human_identity_verified':False,'independent_review':False,'production_ready':False})
+
+
+def prepare(journey_path,journey_hash,output):
+    packet=load_packet(journey_path,journey_hash)
+    observed=packet['receipt_file_sha256'];case=packet['case'];run=packet['run']
     target=new_output(output);target.mkdir(exist_ok=False)
     raw=(json.dumps(packet,indent=2,ensure_ascii=False,allow_nan=False)+'\n').encode();packet_hash=hashlib.sha256(raw).hexdigest()
     (target/'packet.json').write_bytes(raw)
