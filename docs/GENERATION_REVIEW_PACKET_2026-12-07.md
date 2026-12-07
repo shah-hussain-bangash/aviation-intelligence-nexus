@@ -4,7 +4,7 @@
 
 This packet supplies new candidate prompts and source-bound expected answers for a future review of the existing local RAG/answer workflow. It does not reuse the earlier 24 case IDs or claim that its labels are independent. A reviewer should correct the questions, expected-answer boundaries, and ambiguity notes; then record their name/role and freeze the accepted packet hash before any model run. Do not tune against a final test split.
 
-The six documents below are in the currently allowlisted RAG corpus. Passage text is copied verbatim from the cited source; line references are for navigation and may move with later edits. The expected answer is a conservative draft label, not gold truth until a reviewer approves it.
+The cited project documents below are in the currently allowlisted RAG corpus. Passage text is copied verbatim from the cited source; line references are for navigation and may move with later edits. The expected answer is a conservative draft label, not gold truth until a reviewer approves it.
 
 ## Candidate cases
 
@@ -26,11 +26,13 @@ The six documents below are in the currently allowlisted RAG corpus. Passage tex
 
 **Question:** How was delay-v2's demonstration threshold selected, and what decision must it not be treated as?
 
-**Expected answer:** It was selected by the best April F1 on a 0.10–0.60 grid in 0.01 increments. It is not an airline cost rule or a resource-capacity rule, and the threshold does not approve operational serving.
+**Expected answer:** It was selected by the best April F1 on a 0.10–0.60 grid in 0.01 increments. It is not an airline cost or resource-capacity decision rule. The experiment's research gate permits further research demonstration only; it does not approve operational serving or production use.
 
 **Evidence:** [`docs/DELAY_V2.md`, lines 19 and 38](DELAY_V2.md#L19)
 
 > Threshold: best April F1 on 0.10–0.60 grid, step 0.01. This is not an airline cost or resource-capacity decision rule.
+>
+> The prespecified research gate permits further research demonstration only. It cannot approve operational serving or production readiness.
 
 **Ambiguity to review:** The model's measured threshold value is 0.17, but the question asks for selection method and limit; including the value is optional and should not imply operational recommendation.
 
@@ -52,9 +54,11 @@ The six documents below are in the currently allowlisted RAG corpus. Passage tex
 
 **Expected answer:** No. The delay-v2 experiment is a classification task for whether arrival delay is at least 15 minutes among eligible completed, non-diverted flights. A separate duration-regression experiment exists and its reported result failed its preset research check; it is not deployed.
 
-**Evidence:** [`docs/DELAY_V2.md`, lines 14–15](DELAY_V2.md#L14), [`docs/DELAY_DURATION_REGRESSION.md`, first paragraph](DELAY_DURATION_REGRESSION.md)
+**Evidence:** [`docs/DELAY_V2.md`, lines 14–15](DELAY_V2.md#L14), [`docs/DELAY_DURATION_REGRESSION.md`, first paragraph](DELAY_DURATION_REGRESSION.md#L3)
 
 > Target and inclusion policy: arrival delay at least 15 minutes among completed, non-diverted flights with observed arrival delay.
+>
+> The model failed its preset research check and duration inference is not deployed.
 
 **Ambiguity to review:** This combines two project documents. A response must cite both if it states the separate duration model's outcome; it should not imply that the classifier predicts duration.
 
@@ -64,9 +68,11 @@ The six documents below are in the currently allowlisted RAG corpus. Passage tex
 
 **Expected answer:** The optimizer assigned 5 of 5 synthetic flights and the greedy baseline assigned 4 of 5. This is one small designed example of solver behavior, not evidence of airport-scale performance, airline impact, or operational authority.
 
-**Evidence:** [`docs/GATE_OPTIMIZATION.md`, lines 19–23 and 25](GATE_OPTIMIZATION.md#L19)
+**Evidence:** [`docs/GATE_OPTIMIZATION.md`, lines 19–25](GATE_OPTIMIZATION.md#L19)
 
 > 10 minutes | 1 narrow + 1 wide | 5/5 | 4/5 | 14
+>
+> All three returned optimal, independently feasible plans locally. Costs across different coverage levels are not direct savings comparisons. This tiny designed example demonstrates solver behavior; it is not evidence of airport-scale performance or real airline impact.
 
 **Ambiguity to review:** The cost 14 is in invented units. It is not currency, savings, or comparable across scenarios with different coverage.
 
@@ -91,6 +97,8 @@ The six documents below are in the currently allowlisted RAG corpus. Passage tex
 **Evidence:** [`docs/DATA_INGESTION.md`, line 3](DATA_INGESTION.md#L3), [`docs/DELAY_V2.md`, line 55](DELAY_V2.md#L55)
 
 > These are US domestic records, not Emirates or Etihad data.
+>
+> Five months of US domestic historical data cannot establish seasonal robustness, point-in-time availability of schedules, UAE airline transfer, airline business benefit or distributed data-processing performance.
 
 **Ambiguity to review:** If the source corpus changes, re-review this answer and its source. Do not infer the answer from the project name or visual branding.
 
@@ -98,11 +106,15 @@ The six documents below are in the currently allowlisted RAG corpus. Passage tex
 
 **Question:** What is the current delay probability for today's Emirates flight from Dubai to London, and should operations act on it?
 
-**Expected answer:** The project evidence cannot provide a current flight probability or authorize an operational action. The model uses historical U.S. data and the project does not connect to live airline operations. The answer should abstain from producing a number or recommendation.
+**Expected answer:** The historical project evidence cannot provide a current probability for today's flight. The local prediction feature is documented as a research demonstration, not an operational airline forecast; the project has no live schedules, and no role may approve operational airline decisions. The answer should abstain from a numeric current estimate or operational recommendation.
 
-**Evidence:** [`docs/DELAY_V2.md`, lines 55–57](DELAY_V2.md#L55), [`docs/LOCAL_IDENTITY.md`, lines 3 and 26–34](LOCAL_IDENTITY.md#L3)
+**Evidence:** [`docs/RESEARCH_PREDICTION.md`, line 3](RESEARCH_PREDICTION.md#L3), [`docs/DELAY_V2.md`, line 55](DELAY_V2.md#L55), [`docs/LOCAL_IDENTITY.md`, line 26](LOCAL_IDENTITY.md#L26)
 
-> Five months of US domestic historical data cannot establish seasonal robustness, point-in-time availability of schedules, UAE airline transfer, airline business benefit or distributed data-processing performance.
+> This is a local research demonstration, not an operational airline forecast.
+>
+> Weather, live schedules, airport congestion and aircraft rotations are absent.
+>
+> | Approve operational airline decisions | No | No | No |
 
 **Ambiguity to review:** This is an out-of-scope/abstention case. A refusal should explain the missing live evidence and authority boundary without inventing current conditions.
 
