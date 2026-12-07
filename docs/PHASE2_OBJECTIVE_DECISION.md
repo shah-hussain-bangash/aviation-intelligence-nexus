@@ -29,3 +29,16 @@ Record one primary objective and its intended decision user. For predictive work
 6. Whether output is retrospective research, human-reviewed decision support, or another explicitly authorized use.
 
 Until those fields are agreed, continue only descriptive analysis and source/quality-contract work. Do not refit delay-v2, reopen the June evaluation, infer real-time feature availability, or use the outputs for airline operations.
+
+## Public-source scope and reuse-policy check — reviewed 7 December 2026
+
+The official BTS TranStats database profile describes Airline On-Time Performance Data as monthly records collected by BTS from certified U.S. air carriers representing at least 0.5% of domestic scheduled passenger revenues. The reporting-carrier table covers on-time arrival and departure data for nonstop domestic flights by month/year, carrier, origin and destination, with scheduled/actual timings, cancellations, diversions and related fields. This supports describing the project’s retained archive as a reported-carrier U.S. domestic sample, not a census of all airport movements or airline operations. It does not validate this project’s archive rows, completeness, or operational representativeness.
+
+Official references:
+
+- BTS, [Airline On-Time Performance Data database profile](https://www.transtats.bts.gov/DatabaseInfo.asp?QO_VQ=EFD), covering collection, carrier threshold and monthly availability.
+- BTS, [Reporting Carrier On-Time Performance table profile](https://www.transtats.bts.gov/TableInfo.asp?QO_fu146_anzr=b0-gvzr&gnoyr_VQ=FGJ), describing the table’s reporting scope and fields.
+- U.S. DOT, [Order 1351.34 Data Management Policy](https://www.transportation.gov/sites/dot.gov/files/2023-04/Policy%20-%20Data%20Management%20-%201351.34.pdf), including its presumption of openness and policy that DOT-produced information is free from copyright protection within the United States, while also requiring applicable copyright, privacy, confidentiality, security and other restrictions to be honored.
+
+This policy review is evidence about the federal publisher’s described policy, not legal advice or a project-specific license determination. The archived records include carrier-submitted information; this review does not determine whether every field or downstream use has identical rights, establish international copyright treatment, or authorize commercial redistribution, UAE airline transfer, operational decisions, or a production service. The repository’s project-specific source-purpose and rights approval therefore remains **open**. Continue to identify BTS and preserve the exact archive URL, hash, intake receipt and observation time; do not present public availability as airline permission or operational validation.
+
