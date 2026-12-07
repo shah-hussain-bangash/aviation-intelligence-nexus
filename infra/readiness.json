@@ -47,7 +47,7 @@
       "name": "Authorized datasets",
       "owner_role": "Data governance",
       "dependencies": [],
-      "local_progress": "Official BTS January\u2013May 2025 imports have source/hash provenance and 2,835,101 historical US flight records.",
+      "local_progress": "Official BTS January–May 2025 imports have source/hash provenance and 2,835,101 historical US flight records.",
       "remaining": "UAE airline operational data, document permissions and purpose-specific source-rights review remain outstanding.",
       "acceptance": "Reviewed licenses/permissions and reproducible source manifests.",
       "production_accepted": false,
@@ -124,7 +124,7 @@
         "P04",
         "P05"
       ],
-      "local_progress": "Two delay-classification experiments were evaluated with chronological holdouts; v2 passed its research protocol. An offline route-outcome clustering experiment also records train-only selection, initialization agreement and a fixed later-period comparison with substantial assignment change. A verified recorded-summary dashboard now provides period/group/coverage/transition exploration and JSON export. A bounded read-only historical route lookup adds cohort rates, nominal Wilson uncertainty intervals and explicit sparse-comparison handling. An authenticated recorded-evaluation panel exposes validated calibration, fixed-threshold errors and carrier slices; no retuning or live drift claim. A reproducible frozen-model April permutation experiment and read-only panel add grouped performance reliance with explicit non-causal scope. A full-April fixed-threshold diagnostic and authenticated interactive lab add exact confusion-count reproduction, hypothetical error costs and review-share comparisons; April is already-used validation and the serving threshold is unchanged. A fixed positive-delay regression experiment trained on all 1,611,046 eligible January\u2013March rows, froze April/artifact evidence before May, failed its 1% RMSE improvement check and remains offline; a recorded baseline/residual/severe-delay dashboard exposes the negative result.",
+      "local_progress": "Two delay-classification experiments were evaluated with chronological holdouts; v2 passed its research protocol. An offline route-outcome clustering experiment also records train-only selection, initialization agreement and a fixed later-period comparison with substantial assignment change. A verified recorded-summary dashboard now provides period/group/coverage/transition exploration and JSON export. A bounded read-only historical route lookup adds cohort rates, nominal Wilson uncertainty intervals and explicit sparse-comparison handling. An authenticated recorded-evaluation panel exposes validated calibration, fixed-threshold errors and carrier slices; no retuning or live drift claim. A reproducible frozen-model April permutation experiment and read-only panel add grouped performance reliance with explicit non-causal scope. A full-April fixed-threshold diagnostic and authenticated interactive lab add exact confusion-count reproduction, hypothetical error costs and review-share comparisons; April is already-used validation and the serving threshold is unchanged. A fixed positive-delay regression experiment trained on all 1,611,046 eligible January–March rows, froze April/artifact evidence before May, failed its 1% RMSE improvement check and remains offline; a recorded baseline/residual/severe-delay dashboard exposes the negative result.",
       "remaining": "Representative regression quality improvements, agreed forecasting/sentiment/anomaly use cases, semantic/business validation of route segments and UAE operational validation remain outstanding.",
       "acceptance": "Versioned artifacts and measured leakage-safe holdout, baseline and cohort evaluations.",
       "production_accepted": false,
@@ -254,7 +254,7 @@
       "evidence": [
         {
           "path": "docs/KNOWLEDGE_STUDIO.md",
-          "sha256": "10f9b27745df69e243286b188d9f0d6c037275948b567939a4864b1b2985d6d3"
+          "sha256": "d521b79b236863ea304819e334eebc9baf4b9d5a6f3973b6a7ec340bb63739b5"
         },
         {
           "path": "docs/reports/Knowledge_Demo.json",
