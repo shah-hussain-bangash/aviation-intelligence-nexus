@@ -91,7 +91,7 @@ No Docker build, deployed dashboard request, local Ollama generation, browser sc
 ### Short-term local follow-ups
 
 1. Have a human approve or correct the draft RAG questions and expected answers before freezing any benchmark.
-2. Review and reconcile the latest release-readiness checklist against current evidence; do not treat its 21 November date or historic open count as current verification.
+2. Reconciled the release-readiness page with the 30 November catalog and rechecked cited-file integrity on 7 December at the reviewed branch revision. Twenty-three rows have matching public evidence fingerprints, P24 has no evidence citation, and all 24 production gates remain open; see the [readiness recheck](reports/Release_Readiness_Verification_2026-12-07.json). This was a file-integrity recheck, not a fresh review of each requirement's implementation.
 3. Capture sanitized, dated screenshots only after observing the intended journey at a known running revision. The repository's prototype screenshot is not evidence of the currently deployed build.
 4. Review [draft PR #86](https://github.com/shah-hussain-bangash/aviation-intelligence-nexus/pull/86); merge and deployment remain separate decisions.
 
