@@ -9,6 +9,7 @@
 - Review: [draft PR #86](https://github.com/shah-hussain-bangash/aviation-intelligence-nexus/pull/86), targeting the existing feature branch `integration/workload-review-signals`; it remains open, unmerged, and undeployed.
 - Main branch observed during this review: `21c5b7c35b16ed5083bd4818924694a683d7024b`; the reviewed feature work is not in that main revision.
 - Current running dashboard revision: **not verified**. Docker access was unavailable in this review environment; no deployment was restarted, rebuilt, or changed.
+- Follow-up local browser snapshot (7 December 2026, 12:27 UTC): `http://127.0.0.1:8090/` showed the backend connected to historical data, 2,835,101 imported flights, 14 reporting carriers, five historical months, and operational prediction serving **Disabled**. The page also showed a healthy local observation snapshot and three investigations awaiting research review. This was a visual spot-check only: it did not identify the running source revision, independently reconcile displayed totals, execute prediction or AI work, submit any reviews, or change application state.
 
 The locally tested commit changes only the README and adds the draft RAG review packet. It does not change the application, data, model artifacts, credentials, or service configuration. The equivalent reviewed files are now published on the GitHub review branch; they have not been merged or deployed.
 
