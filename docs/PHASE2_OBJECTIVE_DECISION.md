@@ -127,3 +127,9 @@ The existing [`pipelines/import_bts.py`](../pipelines/import_bts.py) requires an
 **Verification boundary:** this check compared the official field definitions with repository source; it did not read or rescan the retained ZIP files, run the importer, or execute tests. Earlier historical CSV-to-receipt reconciliation remains separately documented in [the monthly comparison](WORKLOAD_MONTHLY_COMPARISON.md), with its original run revision and scope. Acceptance gate 1 is therefore only **partially satisfied** for this proposed view: field meanings and current code mapping are documented, while a fresh raw-schema/`DepDel15` consistency check remains unrun.
 
 **Status:** no implementation or data output was created. Keep the joined view proposal-only until raw-schema consistency, a predeclared minimum-cell policy, source-rights review, and project-reviewer acceptance are addressed.
+
+## Raw archive schema check attempt — 10 December 2026
+
+At the reviewed project revision `4eef2fb3abc847afa59dabbdfa72d751bb101308`, I attempted to retrieve the exact January 2025 BTS source archive from its official URL for a private header and `DepDel15` consistency check. The connected Windows computer's PowerShell request and a `curl.exe` retry both failed with a connection reset before producing a complete archive. A project-tree check found no matching `2025_1.zip`; a direct check of the newly reserved review location confirmed no archive file remained.
+
+**Result:** no raw schema was inspected and no `DepDel15` consistency values were computed. No data were imported, no test suite was run, and no code, application state, model, or deployment changed. This is a network/source-availability blocker, not a passed check. Resume only when the exact retained archive is available locally or the official source connection succeeds; compare its SHA-256 to the previously recorded archive identity before parsing.
