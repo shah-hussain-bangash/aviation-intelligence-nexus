@@ -94,3 +94,26 @@ This follow-up records a related official catalog entry found during the source-
 - **Rights result remains unchanged:** the DOT catalog record is an adjacent dataset-level signal, not a demonstrated license for the exact TranStats source archive retained by this project. No archive-level reuse grant has been located, and redistribution, external hosting, commercial use, and operational reuse remain **unverified**. Do not relabel or redistribute the retained archive on the basis of this related catalog record.
 - **Next evidence step:** seek written clarification from the BTS contact responsible for the cataloged item or TranStats source, explicitly naming the Reporting Carrier On-Time Performance table and the exact monthly archive files, and ask whether the cataloged Government Works license covers those files and any relevant third-party content. No inquiry was sent as part of this review.
 
+
+
+## Proposed joined airport-route-month descriptive view — 10 December 2026
+
+This is a **proposed analysis contract**, not a claim that a joined panel has been implemented or approved. Reviewed project revision: `13b807a2b890be3275d15afe567d6ec4fc5ee361`. It uses only the already retained January–May 2025 BTS reporting archives; it does not authorize another source, raw-data publication, model fitting, or operational use.
+
+### Candidate contract
+
+- **Unit and grouping:** one directional origin-to-destination route within a reporting month, with reporting carriers combined. Use the archive's documented `FlightDate`, `Origin`, and `Dest` fields as the source grouping values. Preserve source month and airport/route codes; do not infer a complete airport workload from records for an individual route.
+- **Outcome:** departure delay of at least 15 minutes, using the BTS `DepDelay` field. The denominator is flights in the same route-month with `Cancelled = 0`, `Diverted = 0`, and an observed `DepDelay`. Retain and report source rows, cancellations, diversions, and missing delay values separately so ineligible records are not silently counted as on-time.
+- **Comparison:** report each route-month's eligible count, delayed count, rate, exclusions and archive identity. Any reference-month difference is descriptive only. Do not rank routes as operational risks or label month-to-month changes as improvement, deterioration, causation, statistical significance, or forecast performance.
+- **Lineage and quality:** bind each view to its accepted intake receipt, exact archive hash and declared reporting period; reconcile archive rows and duplicate identities before aggregation; expose unknown/missing period coverage rather than interpolating it. Keep artifacts in private local research state while source rights and publication purpose remain unresolved.
+- **Boundaries:** a route-month descriptive table is not a prediction at a decision time. It does not prove all airport operations are represented, and route-level monthly records cannot substitute for authorized schedules, resource capacity, or operational performance data. No airline or airport authority approval is evidenced.
+
+### Acceptance gates before implementation or publication
+
+1. Check the actual retained archive schema and official data dictionary for the fields and flag meanings; fail closed if a schema or meaning differs.
+2. Agree an explicit minimum cell size and missingness display policy before reviewing comparative outputs; do not tune it after inspecting differences.
+3. Independently reconcile a small hand-calculated route-month sample and total eligible/excluded counts to the exact source rows and receipt-bound archive.
+4. Keep calculations read-only and isolated; do not alter the primary database, model, June evaluation, saved decisions, or dashboard deployment.
+5. Before publishing data-derived route-month results, resolve the exact archive's reuse rights and record the purpose/reviewer decision. Until then, only code/method documentation may be proposed publicly; results remain private.
+
+**Status:** proposal only. The current repository has an airport-month comparison and a separate route-history view, but not this combined route-month panel. Source rights, minimum cell-size policy, and project-reviewer acceptance remain open. No route-month panel or new output was created in this increment.
