@@ -1,6 +1,6 @@
 # Phase 2 data-science objective decision
 
-**Status: provisional working scope; source-purpose/rights and business-relevance approval remain open.** For local portfolio development, proceed with retrospective descriptive delay exposure by airport, route and month using the retained U.S. BTS reporting sample. This is not a forecast, airline operational decision support, source-rights determination or airline approval. No new source or model is authorized by this working scope.
+**Working scope selected 10 December 2026 for continued local portfolio development:** retrospective descriptive delay exposure by airport, route and month using the retained U.S. BTS reporting sample. A portfolio reviewer/analyst is the assumed reader of these historical descriptions; no airline decision user or operational use has been approved. Source-purpose/rights, authoritative airport mapping and business-relevance approval remain open. This is not a forecast, airline operational decision support, source-rights determination or airline approval. No new source or model is authorized by this working scope.
 
 ## Evidence already available
 
