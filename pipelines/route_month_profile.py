@@ -174,7 +174,8 @@ def _verify_inputs(references, intake_root):
 
 def _aggregate(database):
     rows = []
-    with sqlite3.connect(database) as connection:
+    connection = sqlite3.connect(database)
+    try:
         connection.execute("PRAGMA query_only=ON")
         connection.execute("BEGIN")
         records = connection.execute(
@@ -196,6 +197,8 @@ def _aggregate(database):
             """,
             (SOURCE,),
         ).fetchall()
+    finally:
+        connection.close()
     for period, origin, destination, source_rows, cancelled, diverted, missing, eligible, delayed in records:
         values = [int(value or 0) for value in
                   (source_rows, cancelled, diverted, missing, eligible, delayed)]
