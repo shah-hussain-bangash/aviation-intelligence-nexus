@@ -1,0 +1,264 @@
+"""Build a private, receipt-bound route-month descriptive profile from retained BTS archives.
+
+The command never reads the application database or emits raw flight rows. Its JSON
+output is written only under .local and is not approved for public release.
+"""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import sqlite3
+import stat
+import tempfile
+
+from infra.recovery import private_target
+from pipelines.batch_lineage import read_receipt
+from pipelines.import_bts import SOURCE, import_archive
+from pipelines.verify_intake import verify_run
+from rag.semantic_review import new_output, require, write_new
+from services.api.route_history import proportion
+
+ROOT = Path(__file__).resolve().parents[1]
+LOCAL = ROOT / ".local"
+PERIODS = tuple(f"2025-{month:02d}" for month in range(1, 6))
+MAX_SOURCE_VIEWS_BYTES = 2_000_000
+RUN_ID = re.compile(r"[a-f0-9]{32}")
+SHA256 = re.compile(r"[a-f0-9]{64}")
+
+
+def _private_path(value, label):
+    path = Path(value)
+    if not path.is_absolute():
+        path = ROOT / path
+    require(".." not in path.parts, f"{label} parent traversal refused")
+    path = Path(os.path.abspath(path))
+    local = Path(os.path.abspath(LOCAL))
+    require(path != local and path.is_relative_to(local), f"{label} must stay under private .local")
+    cursor = path
+    while cursor != local:
+        if cursor.exists() or cursor.is_symlink():
+            is_junction = getattr(cursor, "is_junction", lambda: False)
+            require(not cursor.is_symlink() and not is_junction(), f"{label} redirected path refused")
+        cursor = cursor.parent
+    return path
+
+
+def _stable_bytes(path, limit):
+    before = path.lstat()
+    require(stat.S_ISREG(before.st_mode) and before.st_size <= limit, "Input file is not a bounded regular file")
+    with path.open("rb") as stream:
+        opened = os.fstat(stream.fileno())
+        raw = stream.read(limit + 1)
+        after_open = os.fstat(stream.fileno())
+    after_path = path.lstat()
+    identity = lambda value: (value.st_dev, value.st_ino, value.st_size, value.st_mtime_ns)
+    require(len(raw) == before.st_size and len(raw) <= limit
+            and identity(before) == identity(opened) == identity(after_open) == identity(after_path),
+            "Input file changed while it was read")
+    return raw
+
+
+def _source_views(path):
+    raw = _stable_bytes(path, MAX_SOURCE_VIEWS_BYTES)
+    value = json.loads(raw.decode("utf-8"))
+    require(isinstance(value, list) and len(value) == len(PERIODS), "Exactly five monthly source views are required")
+    require([item.get("period") for item in value if isinstance(item, dict)] == list(PERIODS),
+            "Source views must cover January through May 2025 in order")
+    airports = set()
+    references = []
+    seen_runs = set()
+    seen_archives = set()
+    for view, period in zip(value, PERIODS):
+        require(isinstance(view, dict)
+                and view.get("format") == "ain-workload-view-v1"
+                and view.get("data_kind") == "historical_us_research"
+                and view.get("period") == period
+                and view.get("retrospective_only") is True
+                and view.get("production_ready") is False
+                and view.get("receipt_authenticated") is False
+                and view.get("source_rights_verified") is False,
+                "Source view scope or trust flags changed")
+        airport = view.get("airport")
+        require(isinstance(airport, str) and re.fullmatch("[A-Z]{3}", airport), "Invalid source-view airport")
+        airports.add(airport)
+        source = view.get("source")
+        expected = {"archive_sha256", "calendar_file_sha256", "declared_source_url", "receipt_sha256", "run_id"}
+        require(isinstance(source, dict) and set(source) == expected, "Source-view provenance fields changed")
+        run_id = source["run_id"]
+        archive_sha256 = source["archive_sha256"]
+        receipt_sha256 = source["receipt_sha256"]
+        require(isinstance(run_id, str) and RUN_ID.fullmatch(run_id), "Invalid intake run reference")
+        require(isinstance(archive_sha256, str) and SHA256.fullmatch(archive_sha256), "Invalid archive identity")
+        require(isinstance(receipt_sha256, str) and SHA256.fullmatch(receipt_sha256), "Invalid receipt identity")
+        require(run_id not in seen_runs and archive_sha256 not in seen_archives, "Duplicate source references")
+        seen_runs.add(run_id)
+        seen_archives.add(archive_sha256)
+        references.append({"period": period, **source})
+    require(len(airports) == 1, "Monthly source views must use one airport scope")
+    return raw, hashlib.sha256(raw).hexdigest(), references
+
+
+def _verify_inputs(references, intake_root):
+    verified = []
+    for reference in references:
+        run = _private_path(intake_root / reference["run_id"], "Intake run")
+        require(run.is_dir() and run.name == reference["run_id"], "Selected intake run is unavailable")
+        receipt_bytes = read_receipt(run / "receipt.json")
+        require(hashlib.sha256(receipt_bytes).hexdigest() == reference["receipt_sha256"],
+                "Receipt bytes do not match the bound source view")
+        receipt = json.loads(receipt_bytes.decode("utf-8"))
+        check = verify_run(run)
+        require(check["verified"] is True
+                and check["run_id"] == reference["run_id"]
+                and check["disposition"] == "accepted"
+                and check["declared_period"] == reference["period"]
+                and check["archive_sha256"] == reference["archive_sha256"]
+                and receipt["declared_source_url"] == reference["declared_source_url"]
+                and receipt["rows_read"] == check["declared_rows_read"],
+                "Receipt and archive identity check failed")
+        require(read_receipt(run / "receipt.json") == receipt_bytes, "Receipt changed during verification")
+        verified.append({"run": run, "receipt": receipt, "receipt_bytes": receipt_bytes, "check": check})
+    return verified
+
+
+def _aggregate(database):
+    rows = []
+    with sqlite3.connect(database) as connection:
+        connection.execute("PRAGMA query_only=ON")
+        connection.execute("BEGIN")
+        records = connection.execute(
+            """
+            SELECT substr(flight_date, 1, 7) AS period, origin, destination,
+                   COUNT(*) AS unique_source_rows,
+                   SUM(CASE WHEN cancelled = 1 THEN 1 ELSE 0 END) AS cancelled,
+                   SUM(CASE WHEN diverted = 1 THEN 1 ELSE 0 END) AS diverted,
+                   SUM(CASE WHEN cancelled = 0 AND diverted = 0
+                                  AND departure_delay_minutes IS NULL THEN 1 ELSE 0 END) AS missing_delay,
+                   SUM(CASE WHEN cancelled = 0 AND diverted = 0
+                                  AND departure_delay_minutes IS NOT NULL THEN 1 ELSE 0 END) AS eligible,
+                   SUM(CASE WHEN cancelled = 0 AND diverted = 0
+                                  AND departure_delay_minutes >= 15 THEN 1 ELSE 0 END) AS delayed_15
+            FROM flights
+            WHERE source = ?
+            GROUP BY period, origin, destination
+            ORDER BY period, origin, destination
+            """,
+            (SOURCE,),
+        ).fetchall()
+    for period, origin, destination, source_rows, cancelled, diverted, missing, eligible, delayed in records:
+        values = [int(value or 0) for value in
+                  (source_rows, cancelled, diverted, missing, eligible, delayed)]
+        source_rows, cancelled, diverted, missing, eligible, delayed = values
+        require(period in PERIODS and re.fullmatch("[A-Z]{3}", origin)
+                and re.fullmatch("[A-Z]{3}", destination) and origin != destination,
+                "Imported route-month identity is invalid")
+        require(cancelled <= source_rows and diverted <= source_rows
+                and missing + eligible <= source_rows and delayed <= eligible,
+                "Route-month count invariant failed")
+        rows.append({
+            "period": period,
+            "origin": origin,
+            "destination": destination,
+            "unique_source_rows": source_rows,
+            "cancelled": cancelled,
+            "diverted": diverted,
+            "completed_missing_departure_delay": missing,
+            "eligible_completed_nondiverted": eligible,
+            "departure_delay_15_or_more": delayed,
+            "rate_and_interval": proportion(delayed, eligible),
+        })
+    require(rows, "No route-month groups were produced")
+    return rows
+
+
+def build(source_views, intake_root, output):
+    source_views = _private_path(source_views, "Source-view manifest")
+    intake_root = _private_path(intake_root, "Intake root")
+    require(source_views.is_file() and intake_root.is_dir(), "Source manifest or intake root unavailable")
+    _, manifest_sha256, references = _source_views(source_views)
+    verified = _verify_inputs(references, intake_root)
+    target = Path(output)
+    target = new_output(target if target.is_absolute() else ROOT / target)
+    with tempfile.TemporaryDirectory(prefix="ain-route-month-", dir=LOCAL) as temporary:
+        database = Path(temporary) / "research.sqlite3"
+        source_records = []
+        for item in verified:
+            receipt = item["receipt"]
+            imported = import_archive(
+                item["run"] / "archive.zip",
+                database,
+                int(receipt["declared_period"][:4]),
+                int(receipt["declared_period"][5:7]),
+                synthetic=False,
+                expected_sha256=receipt["archive_sha256"],
+            )
+            require(imported["rows_read"] == receipt["rows_read"]
+                    and imported["rows_inserted"] == receipt["unique_identities"]
+                    and imported["duplicate_rows"] == receipt["identical_duplicates"],
+                    "Re-scan and intake receipt counts differ")
+            source_records.append({
+                "period": receipt["declared_period"],
+                "run_id": receipt["run_id"],
+                "receipt_sha256": hashlib.sha256(item["receipt_bytes"]).hexdigest(),
+                "archive_sha256": imported["sha256"],
+                "rows_read": imported["rows_read"],
+                "unique_identities": imported["rows_inserted"],
+                "identical_duplicates": imported["duplicate_rows"],
+                "receipt_authenticated": False,
+                "source_rights_verified": False,
+            })
+        groups = _aggregate(database)
+    profile = {
+        "format": "ain-route-month-profile-v1",
+        "scope": "retrospective_us_reporting_carrier_research_only",
+        "source_views_sha256": manifest_sha256,
+        "sources": source_records,
+        "metric": "DepDelay >= 15 minutes among non-cancelled, non-diverted rows with observed DepDelay",
+        "grouping": "directional origin-destination route by reporting month; carriers combined",
+        "small_cell_policy": {
+            "status": "provisional_reviewer_decision_pending",
+            "suppression": "none",
+            "rankings": "not produced",
+            "zero_denominator": "rate and interval unavailable",
+            "interval": "nominal 95% Wilson score; descriptive only",
+        },
+        "groups": groups,
+        "limitations": [
+            "Historical US reporting-carrier subset; not a global or UAE airline feed.",
+            "Monthly archives are retrospective and do not establish decision-time feature availability.",
+            "Intervals use an independent-binomial approximation and are not a test of route or month differences.",
+            "No causal, predictive, operational, or airline-approval claim is made.",
+        ],
+        "receipt_authenticated": False,
+        "source_rights_verified": False,
+        "primary_database_accessed": False,
+        "model_fitted": False,
+        "dashboard_connected": False,
+        "production_ready": False,
+    }
+    target.mkdir(exist_ok=False)
+    write_new(target / "route-month-profile.json", profile)
+    return {"created": True, "report": "route-month-profile.json",
+            "route_month_groups": len(groups), "dashboard_connected": False,
+            "source_rights_verified": False, "production_ready": False}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--source-views", type=Path, required=True)
+    parser.add_argument("--intake-root", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    try:
+        result = build(args.source_views, args.intake_root, args.output)
+    except Exception:
+        print(json.dumps({"created": False, "error": "route_month_profile_unavailable",
+                          "production_ready": False}))
+        raise SystemExit(2)
+    print(json.dumps(result, indent=2))
+
+
+if __name__ == "__main__":
+    main()
