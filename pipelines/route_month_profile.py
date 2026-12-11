@@ -13,7 +13,6 @@ import sqlite3
 import stat
 import tempfile
 
-from infra.recovery import private_target
 from pipelines.batch_lineage import read_receipt
 from pipelines.import_bts import SOURCE, import_archive
 from pipelines.verify_intake import verify_run
@@ -177,7 +176,7 @@ def build(source_views, intake_root, output):
     source_views = _private_path(source_views, "Source-view manifest")
     intake_root = _private_path(intake_root, "Intake root")
     require(source_views.is_file() and intake_root.is_dir(), "Source manifest or intake root unavailable")
-    _, manifest_sha256, references = _source_views(source_views)
+    source_views_bytes, manifest_sha256, references = _source_views(source_views)
     verified = _verify_inputs(references, intake_root)
     target = Path(output)
     target = new_output(target if target.is_absolute() else ROOT / target)
@@ -198,6 +197,12 @@ def build(source_views, intake_root, output):
                     and imported["rows_inserted"] == receipt["unique_identities"]
                     and imported["duplicate_rows"] == receipt["identical_duplicates"],
                     "Re-scan and intake receipt counts differ")
+            require(read_receipt(item["run"] / "receipt.json") == item["receipt_bytes"],
+                    "Receipt changed during route-month calculation")
+            after_import = verify_run(item["run"])
+            require(after_import["archive_sha256"] == receipt["archive_sha256"]
+                    and after_import["run_id"] == receipt["run_id"],
+                    "Archive changed during route-month calculation")
             source_records.append({
                 "period": receipt["declared_period"],
                 "run_id": receipt["run_id"],
@@ -210,6 +215,8 @@ def build(source_views, intake_root, output):
                 "source_rights_verified": False,
             })
         groups = _aggregate(database)
+    require(_stable_bytes(source_views, MAX_SOURCE_VIEWS_BYTES) == source_views_bytes,
+            "Source-view manifest changed during route-month calculation")
     profile = {
         "format": "ain-route-month-profile-v1",
         "scope": "retrospective_us_reporting_carrier_research_only",
