@@ -4,17 +4,23 @@ The command never reads the application database or emits raw flight rows. Its J
 output is written only under .local and is not approved for public release.
 """
 import argparse
+import csv
 import hashlib
+import io
 import json
+import math
 import os
 from pathlib import Path
 import re
 import sqlite3
 import stat
 import tempfile
+import time
+import zipfile
 
 from pipelines.batch_lineage import read_receipt
-from pipelines.import_bts import SOURCE, import_archive
+from pipelines.import_bts import (BoundedLines, MAX_CSV, MAX_ROWS, REQUIRED, SECONDS, SOURCE,
+                                  bounded_zip_metadata, budget, import_archive, owned_snapshot)
 from pipelines.verify_intake import verify_run
 from rag.semantic_review import new_output, require, write_new
 from services.api.route_history import proportion
@@ -97,6 +103,48 @@ def _source_views(path):
         references.append({"period": period, **source})
     require(len(airports) == 1, "Monthly source views must use one airport scope")
     return raw, hashlib.sha256(raw).hexdigest(), references
+
+
+
+def _validate_indicator_consistency(archive, expected_sha256, period, expected_rows):
+    deadline = time.monotonic() + SECONDS
+    with owned_snapshot(archive, deadline) as (snapshot, digest):
+        require(digest == expected_sha256, "Archive does not match its bound receipt")
+        bounded_zip_metadata(snapshot)
+        with zipfile.ZipFile(snapshot) as zipped:
+            members = [entry for entry in zipped.infolist() if entry.filename.lower().endswith(".csv")]
+            require(len(members) == 1 and members[0].file_size <= MAX_CSV, "Expected one bounded CSV")
+            with zipped.open(members[0]) as raw, io.TextIOWrapper(raw, encoding="utf-8-sig", newline="") as text:
+                reader = csv.DictReader(BoundedLines(text, deadline))
+                fields = reader.fieldnames or []
+                require(REQUIRED.issubset(fields) and "DepDel15" in fields
+                        and len(fields) == len(set(fields)), "BTS source fields changed")
+                rows = eligible = missing_delay = mismatches = 0
+                for row in reader:
+                    budget(deadline)
+                    rows += 1
+                    require(rows <= MAX_ROWS and None not in row
+                            and all(value is not None for value in row.values()), "Malformed CSV row")
+                    require((row.get("") or "").strip() == "", "Non-empty value under unnamed CSV column")
+                    require(row["FlightDate"].startswith(period + "-"), "Flight date outside declared month")
+                    cancelled = float(row["Cancelled"])
+                    diverted = float(row["Diverted"])
+                    require(cancelled in (0.0, 1.0) and diverted in (0.0, 1.0), "Invalid cancellation/diversion flag")
+                    if cancelled == 0 and diverted == 0:
+                        raw_delay = row["DepDelay"].strip()
+                        if not raw_delay:
+                            missing_delay += 1
+                            continue
+                        delay = float(raw_delay)
+                        flag = float(row["DepDel15"])
+                        require(math.isfinite(delay) and flag in (0.0, 1.0), "Invalid delay value or DepDel15 flag")
+                        eligible += 1
+                        if bool(flag) != (delay >= 15):
+                            mismatches += 1
+                require(rows == expected_rows and rows > 0, "CSV rows differ from the bound receipt")
+                require(mismatches == 0, "DepDelay and DepDel15 disagree")
+                return {"rows_read": rows, "eligible_with_observed_delay": eligible,
+                        "completed_missing_delay": missing_delay, "depdel15_consistent": True}
 
 
 def _verify_inputs(references, intake_root):
@@ -185,6 +233,9 @@ def build(source_views, intake_root, output):
         source_records = []
         for item in verified:
             receipt = item["receipt"]
+            indicator_check = _validate_indicator_consistency(
+                item["run"] / "archive.zip", receipt["archive_sha256"],
+                receipt["declared_period"], receipt["rows_read"])
             imported = import_archive(
                 item["run"] / "archive.zip",
                 database,
@@ -211,6 +262,7 @@ def build(source_views, intake_root, output):
                 "rows_read": imported["rows_read"],
                 "unique_identities": imported["rows_inserted"],
                 "identical_duplicates": imported["duplicate_rows"],
+                "raw_indicator_check": indicator_check["depdel15_consistent"],
                 "receipt_authenticated": False,
                 "source_rights_verified": False,
             })
@@ -223,6 +275,7 @@ def build(source_views, intake_root, output):
         "source_views_sha256": manifest_sha256,
         "sources": source_records,
         "metric": "DepDelay >= 15 minutes among non-cancelled, non-diverted rows with observed DepDelay",
+        "raw_schema_check": "DepDel15 consistency and empty unnamed-column validation on the exact hashed archives",
         "grouping": "directional origin-destination route by reporting month; carriers combined",
         "small_cell_policy": {
             "status": "provisional_reviewer_decision_pending",
