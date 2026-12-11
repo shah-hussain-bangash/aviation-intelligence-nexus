@@ -180,3 +180,15 @@ Source inspection only; no application code or data was changed and no tests wer
 **Smallest safe implementation path after the reviewer selects the display rule:** build a separate, read-only analysis command over the retained monthly archives and their intake receipts; validate the exact archive hash and period, calculate the documented departure-delay measure and exclusions, emit a non-overwriting private artifact with source receipt references, and compare a small hand-calculated route-month sample before adding any dashboard/API route. Keep raw data and numerical output out of GitHub while source rights remain unresolved. Do not modify the production database, importer, route-history endpoint, current model, or deployment for this step.
 
 **Status:** implementation is still gated by the unaccepted small-cell/missingness display proposal. Public numeric results remain gated by archive-specific reuse rights. This section records the code boundary and a possible method; it is not implementation approval.
+
+
+## Existing authenticated-read boundary for a future research view — 11 December 2026
+
+Source inspection only; this does not set permissions for a new endpoint.
+
+- The API middleware in `services/api/main.py` requires a valid signed-in session for API routes except login/session. It rejects unauthenticated reads, applies origin and CSRF checks to unsafe requests, and adds `Cache-Control: no-store`.
+- The current `GET /api/v1/research/route-profile` is read-only and does not impose an extra role restriction after sign-in. `tests/test_route_history.py` includes an authenticated-viewer read and checks that invalid query shapes are rejected before the SQL lookup. This is evidence for that endpoint only, not a test run in this review and not an authorization decision for a new endpoint.
+- The existing batch-lineage projection explicitly permits admin, researcher, and viewer roles, but includes the full intake receipt only for admin. This provides a project example of separating aggregate/evidence projection from admin-only receipt details.
+- **Proposed boundary to review if the view is later approved:** return only aggregate route-month metrics to signed-in research roles, keep full intake receipts admin-only, reject all writes, enforce an exact query contract, and do not return raw flight rows. Add role-specific denial/projection checks before exposing any new endpoint or dashboard control.
+
+Source: `services/api/main.py`, `services/api/batch_lineage.py`, `services/api/route_history.py`, and `tests/test_route_history.py`. No application or access-control settings changed.
