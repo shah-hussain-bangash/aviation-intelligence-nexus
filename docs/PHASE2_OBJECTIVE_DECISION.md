@@ -206,3 +206,10 @@ For a future reader, bind columns by their documented names, not positions. Acce
 A private read-only lineage reconciliation matched each retained monthly source view to its explicitly referenced receipt bytes, declared period and archive SHA-256. The referenced receipt and exact local archive agreed for each month. The local intake store also contains multiple accepted receipts for the same archive bytes, so a future analysis must not select an intake receipt by period alone.
 
 Use the receipt reference already bound into each retained source view (`run_id`, `receipt_sha256`, and `archive_sha256`), verify those exact receipt bytes and the current archive hash, then verify period and row-count consistency before parsing. Treat this as byte/metadata consistency only: the receipts are not cryptographically authenticated source-owner statements, `origin_verified` remains false, and source rights remain unverified. Do not infer archive authenticity, legal permission, or the original import event from this check. Detailed local reconciliation values remain private.
+
+
+## Exact-title catalog rights search limitation — 11 December 2026
+
+A targeted search of the U.S. Data.gov catalog and transportation-data catalog for the exact “Reporting Carrier On-Time Performance (1987-present)” series title did not surface a matching catalog record. The Data.gov CKAN package-search endpoint was not accessible through the research client, so this is an **inconclusive search**, not evidence that no catalog record or license exists. The previously identified Data.gov “Performance” item remains a separate, unlinked catalog asset and is not treated as a license for the TranStats monthly ZIPs.
+
+No new rights evidence was found. Do not infer a license or permission from the failed catalog lookup; archive-specific reuse rights and permitted purposes remain **unverified**. No inquiry was sent.
