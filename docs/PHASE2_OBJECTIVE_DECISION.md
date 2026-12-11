@@ -199,3 +199,10 @@ Source: `services/api/main.py`, `services/api/batch_lineage.py`, `services/api/r
 A private, read-only inspection of the retained January–May 2025 monthly CSVs found identical named-field layouts plus one empty-name trailing header. In the retained files, that extra field contains no values and no rows overflow the header. Numerical and row-level outputs remain private while archive reuse rights are unresolved.
 
 For a future reader, bind columns by their documented names, not positions. Accept an empty-name trailing column only if every row has an empty value for it; reject non-empty values under that header and any row with extra overflow fields rather than silently dropping them. Continue to validate the expected month and required named fields before aggregation. This is a parsing rule for the proposed isolated reader, not a change to the current importer or an authorization to publish results.
+
+
+## Receipt selection rule for the retained five-month analysis — 11 December 2026
+
+A private read-only lineage reconciliation matched each retained monthly source view to its explicitly referenced receipt bytes, declared period and archive SHA-256. The referenced receipt and exact local archive agreed for each month. The local intake store also contains multiple accepted receipts for the same archive bytes, so a future analysis must not select an intake receipt by period alone.
+
+Use the receipt reference already bound into each retained source view (`run_id`, `receipt_sha256`, and `archive_sha256`), verify those exact receipt bytes and the current archive hash, then verify period and row-count consistency before parsing. Treat this as byte/metadata consistency only: the receipts are not cryptographically authenticated source-owner statements, `origin_verified` remains false, and source rights remain unverified. Do not infer archive authenticity, legal permission, or the original import event from this check. Detailed local reconciliation values remain private.
