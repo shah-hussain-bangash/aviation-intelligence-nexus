@@ -152,3 +152,10 @@ This proposal uses an existing project convention; it is not yet a reviewer-appr
 - Do not transplant the existing route lookup's 200/50 cohort support values: its documentation says these are specific to that segmentation comparison, not general acceptance criteria.
 
 The rationale is transparency: a generic suppression cutoff would be arbitrary for this descriptive use and would hide the amount of evidence. This does not settle source rights or public-release permission. **Status: proposed; project reviewer acceptance remains open.** Before implementation or public display, the project reviewer should accept or revise this rule and the stated caveats.
+
+
+## BTS on-time reporting office contact identified — 11 December 2026
+
+An official 2026 BTS technical directive identifies the Office of Airline Information (OAI) and lists `ontime.support@dot.gov` for questions about the directive and assistance with carrier on-time reporting. This is a more specific contact route for the on-time program than general TranStats customer support ([BTS Technical Directive No. 40, 2026](https://www.bts.gov/explore-topics-and-geography/modes/aviation/number-40-technical-directive-reporting-time)).
+
+**Boundary:** the directive addresses carrier reporting obligations and related assistance. It does not say this mailbox decides copyright or licensing questions for the public TranStats monthly archive, and it does not grant rights to redistribute, host, commercialize, or use the archive operationally. Treat it as a candidate routing path only: if the project owner chooses to inquire, ask whether OAI can route the exact archive-specific rights question to the responsible authority. No message was sent, no reply was received, and the source-rights status remains **unverified**. Do not represent OAI or the mailbox as an approver without an explicit source-specific written determination.
