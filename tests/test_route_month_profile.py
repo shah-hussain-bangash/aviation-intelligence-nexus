@@ -1,5 +1,6 @@
 """Synthetic checks for the private route-month analysis contract."""
 import copy
+from contextlib import redirect_stdout
 import csv
 import hashlib
 import io
@@ -7,6 +8,7 @@ import json
 import sqlite3
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 from pathlib import Path
 
@@ -14,6 +16,7 @@ from pipelines.intake_bts import intake
 from pipelines.route_month_profile import (
     PERIODS,
     build,
+    main,
     ROOT,
     _aggregate,
     _validate_profile,
@@ -193,7 +196,15 @@ class RouteMonthProfileTests(unittest.TestCase):
             self.assertFalse(refused_output.exists())
             bound_archive.write_bytes(original_archive)
             output = private / "profile"
-            result = build(manifest, intake_root / "accepted", output)
+            stdout = io.StringIO()
+            with patch("sys.argv", [
+                "route-month-profile",
+                "--source-views", str(manifest),
+                "--intake-root", str(intake_root / "accepted"),
+                "--output", str(output),
+            ]), redirect_stdout(stdout):
+                main()
+            result = json.loads(stdout.getvalue())
             profile = json.loads((output / "route-month-profile.json").read_text(encoding="utf-8"))
             self.assertEqual({path.name for path in output.iterdir()}, {"route-month-profile.json"})
     
