@@ -13,6 +13,7 @@ from pathlib import Path
 from pipelines.intake_bts import intake
 from pipelines.route_month_profile import (
     PERIODS,
+    build,
     ROOT,
     _aggregate,
     _validate_profile,
