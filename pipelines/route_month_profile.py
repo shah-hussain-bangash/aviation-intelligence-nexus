@@ -222,6 +222,80 @@ def _aggregate(database):
     return rows
 
 
+
+def _validate_profile(profile):
+    required = {
+        "format", "scope", "source_views_sha256", "sources", "metric", "grouping",
+        "small_cell_policy", "raw_schema_check", "groups", "limitations",
+        "receipt_authenticated", "source_rights_verified", "primary_database_accessed",
+        "model_fitted", "dashboard_connected", "production_ready",
+    }
+    require(isinstance(profile, dict) and set(profile) == required
+            and profile["format"] == "ain-route-month-profile-v1"
+            and profile["scope"] == "retrospective_us_reporting_carrier_research_only",
+            "Profile schema or scope changed")
+    require(isinstance(profile["source_views_sha256"], str)
+            and SHA256.fullmatch(profile["source_views_sha256"]), "Invalid source-view identity")
+    require(profile["receipt_authenticated"] is False
+            and profile["source_rights_verified"] is False
+            and profile["primary_database_accessed"] is False
+            and profile["model_fitted"] is False
+            and profile["dashboard_connected"] is False
+            and profile["production_ready"] is False, "Profile trust boundary changed")
+    expected_policy = {
+        "status": "provisional_reviewer_decision_pending",
+        "suppression": "none",
+        "rankings": "not produced",
+        "zero_denominator": "rate and interval unavailable",
+        "interval": "nominal 95% Wilson score; descriptive only",
+    }
+    require(profile["small_cell_policy"] == expected_policy, "Display policy changed")
+    require(isinstance(profile["sources"], list) and len(profile["sources"]) == len(PERIODS),
+            "Profile source list changed")
+    for period, source in zip(PERIODS, profile["sources"]):
+        require(isinstance(source, dict)
+                and set(source) == {"period", "run_id", "receipt_sha256", "archive_sha256",
+                                    "rows_read", "unique_identities", "identical_duplicates",
+                                    "raw_indicator_check", "receipt_authenticated", "source_rights_verified"}
+                and source["period"] == period
+                and isinstance(source["run_id"], str) and RUN_ID.fullmatch(source["run_id"])
+                and isinstance(source["receipt_sha256"], str) and SHA256.fullmatch(source["receipt_sha256"])
+                and isinstance(source["archive_sha256"], str) and SHA256.fullmatch(source["archive_sha256"])
+                and source["receipt_authenticated"] is False
+                and source["source_rights_verified"] is False
+                and source["raw_indicator_check"] is True,
+                "Profile source provenance changed")
+        for key in ("rows_read", "unique_identities", "identical_duplicates"):
+            require(type(source[key]) is int and source[key] >= 0, "Invalid source counts")
+        require(source["rows_read"] == source["unique_identities"] + source["identical_duplicates"],
+                "Source counts do not reconcile")
+    require(isinstance(profile["groups"], list) and profile["groups"], "Profile has no route-month groups")
+    group_keys = []
+    counts = ("unique_source_rows", "cancelled", "diverted", "completed_missing_departure_delay",
+              "eligible_completed_nondiverted", "departure_delay_15_or_more")
+    group_fields = {"period", "origin", "destination", *counts, "rate_and_interval"}
+    for group in profile["groups"]:
+        require(isinstance(group, dict) and set(group) == group_fields
+                and group["period"] in PERIODS
+                and isinstance(group["origin"], str) and re.fullmatch("[A-Z]{3}", group["origin"])
+                and isinstance(group["destination"], str) and re.fullmatch("[A-Z]{3}", group["destination"])
+                and group["origin"] != group["destination"], "Invalid route-month group")
+        for key in counts:
+            require(type(group[key]) is int and group[key] >= 0, "Invalid route-month count")
+        require(group["cancelled"] <= group["unique_source_rows"]
+                and group["diverted"] <= group["unique_source_rows"]
+                and group["completed_missing_departure_delay"] + group["eligible_completed_nondiverted"]
+                    <= group["unique_source_rows"]
+                and group["departure_delay_15_or_more"] <= group["eligible_completed_nondiverted"],
+                "Route-month counts do not reconcile")
+        expected = proportion(group["departure_delay_15_or_more"], group["eligible_completed_nondiverted"])
+        require(group["rate_and_interval"] == expected, "Route-month rate or interval does not match counts")
+        group_keys.append((group["period"], group["origin"], group["destination"]))
+    require(group_keys == sorted(set(group_keys)), "Route-month groups are duplicated or unsorted")
+    require(set(key[0] for key in group_keys) == set(PERIODS), "A reporting month has no groups")
+    return profile
+
+
 def build(source_views, intake_root, output):
     source_views = _private_path(source_views, "Source-view manifest")
     intake_root = _private_path(intake_root, "Intake root")
@@ -300,6 +374,7 @@ def build(source_views, intake_root, output):
         "dashboard_connected": False,
         "production_ready": False,
     }
+    _validate_profile(profile)
     target.mkdir(exist_ok=False)
     write_new(target / "route-month-profile.json", profile)
     return {"created": True, "report": "route-month-profile.json",
