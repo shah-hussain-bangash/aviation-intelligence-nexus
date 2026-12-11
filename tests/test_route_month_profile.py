@@ -187,7 +187,7 @@ class RouteMonthProfileTests(unittest.TestCase):
             output = private / "profile"
             result = build(manifest, intake_root / "accepted", output)
             profile = json.loads((output / "route-month-profile.json").read_text(encoding="utf-8"))
-
+    
         self.assertTrue(result["created"])
         self.assertFalse(result["dashboard_connected"])
         self.assertFalse(result["source_rights_verified"])
