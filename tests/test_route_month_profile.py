@@ -146,7 +146,9 @@ class RouteMonthProfileTests(unittest.TestCase):
                 year, month_number = map(int, month.split("-"))
                 archive = private / f"{month}.zip"
                 csv_text = io.StringIO(newline="")
-                fields = ["FlightDate", "Reporting_Airline", "Flight_Number_Reporting_Airline",\n                          "Origin", "Dest", "CRSDepTime", "DepDelay", "ArrDelay",\n                          "Cancelled", "Diverted", "DepDel15", ""]
+                fields = ["FlightDate", "Reporting_Airline", "Flight_Number_Reporting_Airline",
+                          "Origin", "Dest", "CRSDepTime", "DepDelay", "ArrDelay",
+                          "Cancelled", "Diverted", "DepDel15", ""]
                 writer = csv.writer(csv_text)
                 writer.writerow(fields)
                 day = f"{month}-01"
