@@ -40,6 +40,8 @@ def _private_path(value, label):
     require(".." not in path.parts, f"{label} parent traversal refused")
     path = Path(os.path.abspath(path))
     local = Path(os.path.abspath(LOCAL))
+    local_is_junction = getattr(local, "is_junction", lambda: False)
+    require(not local.is_symlink() and not local_is_junction(), "Private .local root redirected")
     require(path != local and path.is_relative_to(local), f"{label} must stay under private .local")
     cursor = path
     while cursor != local:
