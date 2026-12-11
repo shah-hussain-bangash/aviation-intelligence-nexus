@@ -184,6 +184,14 @@ class RouteMonthProfileTests(unittest.TestCase):
                 })
             manifest = private / "source-views.json"
             manifest.write_text(json.dumps(manifest_rows), encoding="utf-8")
+            bound_archive = intake_root / "accepted" / manifest_rows[0]["source"]["run_id"] / "archive.zip"
+            original_archive = bound_archive.read_bytes()
+            bound_archive.write_bytes(original_archive + b"changed")
+            refused_output = private / "tampered-profile"
+            with self.assertRaises(ValueError):
+                build(manifest, intake_root / "accepted", refused_output)
+            self.assertFalse(refused_output.exists())
+            bound_archive.write_bytes(original_archive)
             output = private / "profile"
             result = build(manifest, intake_root / "accepted", output)
             profile = json.loads((output / "route-month-profile.json").read_text(encoding="utf-8"))
