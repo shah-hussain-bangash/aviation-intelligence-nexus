@@ -1,10 +1,16 @@
 """Synthetic checks for the private route-month analysis contract."""
 import copy
+import csv
+import io
+import json
 import sqlite3
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 
+from pipelines.intake_bts import intake
+from pipelines.import_bts import REQUIRED
 from pipelines.route_month_profile import (
     PERIODS,
     ROOT,
@@ -128,6 +134,70 @@ class RouteMonthProfileTests(unittest.TestCase):
         missing["groups"].pop()
         with self.assertRaises(ValueError):
             _validate_profile(missing)
+
+
+    def test_synthetic_receipt_bound_cli_flow_stays_private_and_descriptive(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / ".local") as folder:
+            private = Path(folder)
+            intake_root = private / "intake"
+            intake_root.mkdir()
+            manifest_rows = []
+            for month in PERIODS:
+                year, month_number = map(int, month.split("-"))
+                archive = private / f"{month}.zip"
+                csv_text = io.StringIO(newline="")
+                fields = sorted(REQUIRED) + ["DepDel15", ""]
+                writer = csv.writer(csv_text)
+                writer.writerow(fields)
+                day = f"{month}-01"
+                writer.writerows([
+                    [day, "AA", "1", "JFK", "LAX", "0900", "15", "", "0", "0", "1", ""],
+                    [day, "AA", "2", "JFK", "LAX", "1000", "14", "", "0", "0", "0", ""],
+                    [day, "AA", "3", "JFK", "LAX", "1100", "90", "", "1", "0", "1", ""],
+                    [day, "AA", "4", "JFK", "LAX", "1200", "90", "", "0", "1", "1", ""],
+                ])
+                with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as zipped:
+                    zipped.writestr("data.csv", csv_text.getvalue())
+                receipt = intake(archive, intake_root, year, month_number)
+                self.assertEqual(receipt["disposition"], "accepted")
+                receipt_path = intake_root / "accepted" / receipt["run_id"] / "receipt.json"
+                receipt_bytes = receipt_path.read_bytes()
+                manifest_rows.append({
+                    "format": "ain-workload-view-v1",
+                    "data_kind": "historical_us_research",
+                    "period": month,
+                    "retrospective_only": True,
+                    "production_ready": False,
+                    "receipt_authenticated": False,
+                    "source_rights_verified": False,
+                    "airport": "JFK",
+                    "source": {
+                        "archive_sha256": receipt["archive_sha256"],
+                        "calendar_file_sha256": "e" * 64,
+                        "declared_source_url": receipt["declared_source_url"],
+                        "receipt_sha256": __import__("hashlib").sha256(receipt_bytes).hexdigest(),
+                        "run_id": receipt["run_id"],
+                    },
+                })
+            manifest = private / "source-views.json"
+            manifest.write_text(json.dumps(manifest_rows), encoding="utf-8")
+            output = private / "profile"
+            result = build(manifest, intake_root, output)
+            profile = json.loads((output / "route-month-profile.json").read_text(encoding="utf-8"))
+
+        self.assertTrue(result["created"])
+        self.assertFalse(result["dashboard_connected"])
+        self.assertFalse(result["source_rights_verified"])
+        self.assertFalse(result["production_ready"])
+        self.assertEqual(len(profile["groups"]), len(PERIODS))
+        for group in profile["groups"]:
+            self.assertEqual(group["unique_source_rows"], 4)
+            self.assertEqual(group["cancelled"], 1)
+            self.assertEqual(group["diverted"], 1)
+            self.assertEqual(group["eligible_completed_nondiverted"], 2)
+            self.assertEqual(group["departure_delay_15_or_more"], 1)
+            self.assertFalse(profile["sources"][PERIODS.index(group["period"])]["source_rights_verified"])
+        self.assertEqual({path.name for path in output.iterdir()}, {"route-month-profile.json"})
 
 
 if __name__ == "__main__":
