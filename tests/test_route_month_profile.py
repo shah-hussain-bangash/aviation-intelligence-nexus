@@ -1,6 +1,7 @@
 """Synthetic checks for the private route-month analysis contract."""
 import copy
 import csv
+import hashlib
 import io
 import json
 import sqlite3
@@ -10,7 +11,6 @@ import zipfile
 from pathlib import Path
 
 from pipelines.intake_bts import intake
-from pipelines.import_bts import REQUIRED
 from pipelines.route_month_profile import (
     PERIODS,
     ROOT,
@@ -146,7 +146,7 @@ class RouteMonthProfileTests(unittest.TestCase):
                 year, month_number = map(int, month.split("-"))
                 archive = private / f"{month}.zip"
                 csv_text = io.StringIO(newline="")
-                fields = sorted(REQUIRED) + ["DepDel15", ""]
+                fields = ["FlightDate", "Reporting_Airline", "Flight_Number_Reporting_Airline",\n                          "Origin", "Dest", "CRSDepTime", "DepDelay", "ArrDelay",\n                          "Cancelled", "Diverted", "DepDel15", ""]
                 writer = csv.writer(csv_text)
                 writer.writerow(fields)
                 day = f"{month}-01"
@@ -175,7 +175,7 @@ class RouteMonthProfileTests(unittest.TestCase):
                         "archive_sha256": receipt["archive_sha256"],
                         "calendar_file_sha256": "e" * 64,
                         "declared_source_url": receipt["declared_source_url"],
-                        "receipt_sha256": __import__("hashlib").sha256(receipt_bytes).hexdigest(),
+                        "receipt_sha256": hashlib.sha256(receipt_bytes).hexdigest(),
                         "run_id": receipt["run_id"],
                     },
                 })
