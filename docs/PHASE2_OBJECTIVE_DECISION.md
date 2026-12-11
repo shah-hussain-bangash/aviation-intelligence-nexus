@@ -192,3 +192,10 @@ Source inspection only; this does not set permissions for a new endpoint.
 - **Proposed boundary to review if the view is later approved:** return only aggregate route-month metrics to signed-in research roles, keep full intake receipts admin-only, reject all writes, enforce an exact query contract, and do not return raw flight rows. Add role-specific denial/projection checks before exposing any new endpoint or dashboard control.
 
 Source: `services/api/main.py`, `services/api/batch_lineage.py`, `services/api/route_history.py`, and `tests/test_route_history.py`. No application or access-control settings changed.
+
+
+## CSV header parsing rule for the future archive reader — 11 December 2026
+
+A private, read-only inspection of the retained January–May 2025 monthly CSVs found identical named-field layouts plus one empty-name trailing header. In the retained files, that extra field contains no values and no rows overflow the header. Numerical and row-level outputs remain private while archive reuse rights are unresolved.
+
+For a future reader, bind columns by their documented names, not positions. Accept an empty-name trailing column only if every row has an empty value for it; reject non-empty values under that header and any row with extra overflow fields rather than silently dropping them. Continue to validate the expected month and required named fields before aggregation. This is a parsing rule for the proposed isolated reader, not a change to the current importer or an authorization to publish results.
