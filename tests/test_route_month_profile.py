@@ -187,6 +187,7 @@ class RouteMonthProfileTests(unittest.TestCase):
             output = private / "profile"
             result = build(manifest, intake_root / "accepted", output)
             profile = json.loads((output / "route-month-profile.json").read_text(encoding="utf-8"))
+            self.assertEqual({path.name for path in output.iterdir()}, {"route-month-profile.json"})
     
         self.assertTrue(result["created"])
         self.assertFalse(result["dashboard_connected"])
@@ -200,7 +201,7 @@ class RouteMonthProfileTests(unittest.TestCase):
             self.assertEqual(group["eligible_completed_nondiverted"], 2)
             self.assertEqual(group["departure_delay_15_or_more"], 1)
             self.assertFalse(profile["sources"][PERIODS.index(group["period"])]["source_rights_verified"])
-        self.assertEqual({path.name for path in output.iterdir()}, {"route-month-profile.json"})
+
 
 
 if __name__ == "__main__":
