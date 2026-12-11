@@ -57,9 +57,10 @@ def profile_fixture():
         "format": "ain-route-month-profile-v1",
         "scope": "retrospective_us_reporting_carrier_research_only",
         "source_views_sha256": "d" * 64,
+        "origin_airport": "JFK",
         "sources": sources,
         "metric": "DepDelay >= 15 minutes among non-cancelled, non-diverted rows with observed DepDelay",
-        "grouping": "directional origin-destination route by reporting month; carriers combined",
+        "grouping": "directional routes departing the selected origin airport by reporting month; carriers combined",
         "small_cell_policy": {
             "status": "provisional_reviewer_decision_pending",
             "suppression": "none",
@@ -99,13 +100,16 @@ class RouteMonthProfileTests(unittest.TestCase):
                         ("BTS_REPORTING_CARRIER", "2025-01-04", "JFK", "LAX", 1, 0, 90),
                         ("BTS_REPORTING_CARRIER", "2025-01-05", "JFK", "LAX", 0, 1, 90),
                         ("BTS_REPORTING_CARRIER", "2025-01-06", "JFK", "LAX", 0, 0, None),
-                        ("BTS_REPORTING_CARRIER", "2025-02-01", "SFO", "SEA", 1, 0, None),
+                        ("BTS_REPORTING_CARRIER", "2025-02-01", "JFK", "SEA", 1, 0, None),
+                        ("BTS_REPORTING_CARRIER", "2025-01-07", "SFO", "SEA", 0, 0, 90),
                     ],
                 )
                 connection.commit()
             finally:
                 connection.close()
-            result = _aggregate(database)
+            result = _aggregate(database, "JFK")
+        self.assertEqual(len(result), 2)
+        self.assertTrue(all(row["origin"] == "JFK" for row in result))
         january = result[0]
         self.assertEqual((january["unique_source_rows"], january["cancelled"], january["diverted"]), (5, 1, 1))
         self.assertEqual(january["completed_missing_departure_delay"], 1)
