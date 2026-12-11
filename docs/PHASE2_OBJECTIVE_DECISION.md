@@ -141,3 +141,14 @@ TranStats' official Contact Us page lists the general customer-support mailbox `
 If the project owner chooses to seek clarification, ask Customer Support to route a written request to the responsible source office and name the exact “Reporting Carrier On-Time Performance (1987-present)” TranStats table and exact January–May 2025 archive files. Ask whether the Data.gov “Performance” catalog entry's Government Works license applies to those raw monthly archives; whether any third-party rights, attribution, or use conditions apply; and whether redistribution, public portfolio hosting, commercial use, and use from outside the United States are covered. Do not rely on a generic catalog label unless the response explicitly addresses this source series and these intended uses.
 
 No message was sent. No rights determination was received. Source rights remain **unverified**, and the support address must not be represented as an approver.
+
+## Proposed route-month small-cell and missingness display rule — 11 December 2026
+
+This proposal uses an existing project convention; it is not yet a reviewer-approved policy and does not authorize public route-month results. The current route-history view retains counts/denominators and nominal 95% Wilson score intervals, leaves zero-observation rates unavailable, and applies cohort support thresholds only to its specific comparison ([route lookup definitions](HISTORICAL_ROUTE_LOOKUP.md), [`services/api/route_history.py`](../services/api/route_history.py)).
+
+- Do not suppress or omit a route-month solely because its sample count is small. Always show source rows, excluded/cancelled/diverted/missing-delay counts, and the eligible event numerator and denominator.
+- Calculate a rate and nominal Wilson interval only when the eligible denominator is greater than zero. For a zero denominator, show the count and mark rate/interval unavailable; never convert missing or unavailable outcomes to zero.
+- Keep low-volume cells out of rankings and operational recommendations. Present counts and the interval beside each rate; state the independent-binomial assumptions and that repeated routes, shared conditions, and reporting coverage limit interpretation. Do not treat interval overlap or month differences as a significance test.
+- Do not transplant the existing route lookup's 200/50 cohort support values: its documentation says these are specific to that segmentation comparison, not general acceptance criteria.
+
+The rationale is transparency: a generic suppression cutoff would be arbitrary for this descriptive use and would hide the amount of evidence. This does not settle source rights or public-release permission. **Status: proposed; project reviewer acceptance remains open.** Before implementation or public display, the project reviewer should accept or revise this rule and the stated caveats.
