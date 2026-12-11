@@ -104,7 +104,7 @@ def _source_views(path):
         seen_archives.add(archive_sha256)
         references.append({"period": period, **source})
     require(len(airports) == 1, "Monthly source views must use one airport scope")
-    return raw, hashlib.sha256(raw).hexdigest(), references
+    return raw, hashlib.sha256(raw).hexdigest(), next(iter(airports)), references
 
 
 
@@ -172,7 +172,7 @@ def _verify_inputs(references, intake_root):
     return verified
 
 
-def _aggregate(database):
+def _aggregate(database, origin_airport):
     rows = []
     connection = sqlite3.connect(database)
     try:
@@ -191,11 +191,11 @@ def _aggregate(database):
                    SUM(CASE WHEN cancelled = 0 AND diverted = 0
                                   AND departure_delay_minutes >= 15 THEN 1 ELSE 0 END) AS delayed_15
             FROM flights
-            WHERE source = ?
+            WHERE source = ? AND origin = ?
             GROUP BY period, origin, destination
             ORDER BY period, origin, destination
             """,
-            (SOURCE,),
+            (SOURCE, origin_airport),
         ).fetchall()
     finally:
         connection.close()
@@ -228,7 +228,7 @@ def _aggregate(database):
 
 def _validate_profile(profile):
     required = {
-        "format", "scope", "source_views_sha256", "sources", "metric", "grouping",
+        "format", "scope", "source_views_sha256", "origin_airport", "sources", "metric", "grouping",
         "small_cell_policy", "raw_schema_check", "groups", "limitations",
         "receipt_authenticated", "source_rights_verified", "primary_database_accessed",
         "model_fitted", "dashboard_connected", "production_ready",
@@ -239,6 +239,8 @@ def _validate_profile(profile):
             "Profile schema or scope changed")
     require(isinstance(profile["source_views_sha256"], str)
             and SHA256.fullmatch(profile["source_views_sha256"]), "Invalid source-view identity")
+    require(isinstance(profile["origin_airport"], str)
+            and re.fullmatch("[A-Z]{3}", profile["origin_airport"]), "Invalid origin-airport scope")
     require(profile["receipt_authenticated"] is False
             and profile["source_rights_verified"] is False
             and profile["primary_database_accessed"] is False
@@ -281,6 +283,7 @@ def _validate_profile(profile):
         require(isinstance(group, dict) and set(group) == group_fields
                 and group["period"] in PERIODS
                 and isinstance(group["origin"], str) and re.fullmatch("[A-Z]{3}", group["origin"])
+                and group["origin"] == profile["origin_airport"]
                 and isinstance(group["destination"], str) and re.fullmatch("[A-Z]{3}", group["destination"])
                 and group["origin"] != group["destination"], "Invalid route-month group")
         for key in counts:
@@ -303,7 +306,7 @@ def build(source_views, intake_root, output):
     source_views = _private_path(source_views, "Source-view manifest")
     intake_root = _private_path(intake_root, "Intake root")
     require(source_views.is_file() and intake_root.is_dir(), "Source manifest or intake root unavailable")
-    source_views_bytes, manifest_sha256, references = _source_views(source_views)
+    source_views_bytes, manifest_sha256, origin_airport, references = _source_views(source_views)
     verified = _verify_inputs(references, intake_root)
     target = Path(output)
     target = new_output(target if target.is_absolute() else ROOT / target)
@@ -345,17 +348,18 @@ def build(source_views, intake_root, output):
                 "receipt_authenticated": False,
                 "source_rights_verified": False,
             })
-        groups = _aggregate(database)
+        groups = _aggregate(database, origin_airport)
     require(_stable_bytes(source_views, MAX_SOURCE_VIEWS_BYTES) == source_views_bytes,
             "Source-view manifest changed during route-month calculation")
     profile = {
         "format": "ain-route-month-profile-v1",
         "scope": "retrospective_us_reporting_carrier_research_only",
         "source_views_sha256": manifest_sha256,
+        "origin_airport": origin_airport,
         "sources": source_records,
         "metric": "DepDelay >= 15 minutes among non-cancelled, non-diverted rows with observed DepDelay",
         "raw_schema_check": "DepDel15 consistency and empty unnamed-column validation on the exact hashed archives",
-        "grouping": "directional origin-destination route by reporting month; carriers combined",
+        "grouping": "directional routes departing the selected origin airport by reporting month; carriers combined",
         "small_cell_policy": {
             "status": "provisional_reviewer_decision_pending",
             "suppression": "none",
@@ -365,6 +369,7 @@ def build(source_views, intake_root, output):
         },
         "groups": groups,
         "limitations": [
+            "Routes are filtered to the selected origin airport in the source-view manifest.",
             "Historical US reporting-carrier subset; not a global or UAE airline feed.",
             "Monthly archives are retrospective and do not establish decision-time feature availability.",
             "Intervals use an independent-binomial approximation and are not a test of route or month differences.",
