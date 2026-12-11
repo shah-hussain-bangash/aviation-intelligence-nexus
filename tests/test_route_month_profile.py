@@ -73,7 +73,8 @@ class RouteMonthProfileTests(unittest.TestCase):
     def test_aggregate_counts_exclusions_and_zero_denominator(self):
         with tempfile.TemporaryDirectory(dir=ROOT / ".local") as folder:
             database = Path(folder) / "fixture.sqlite3"
-            with sqlite3.connect(database) as connection:
+            connection = sqlite3.connect(database)
+            try:
                 connection.execute(
                     """CREATE TABLE flights (
                         source TEXT, flight_date TEXT, origin TEXT, destination TEXT,
@@ -91,6 +92,9 @@ class RouteMonthProfileTests(unittest.TestCase):
                         ("BTS_REPORTING_CARRIER", "2025-02-01", "SFO", "SEA", 1, 0, None),
                     ],
                 )
+                connection.commit()
+            finally:
+                connection.close()
             result = _aggregate(database)
         january = result[0]
         self.assertEqual((january["unique_source_rows"], january["cancelled"], january["diverted"]), (5, 1, 1))
