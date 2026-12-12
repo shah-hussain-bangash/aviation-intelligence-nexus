@@ -129,7 +129,7 @@ class SemanticReviewTests(unittest.TestCase):
                      lambda p: p['report']['cases'][0]['retrieved'][0].update(start_line=999),
                      lambda p: p['report']['cases'][0].update(outcome='abstained'),
                      lambda p: p['report']['metrics'].update(total_cases=25),
-                     lambda p: p['report'].update(suite_sha256='b' * 64)]
+                     lambda p: p['report'].update(suite_sha256='c' * 64)]
         for mutate in mutations:
             with self.subTest(mutation=mutate):
                 packet = deepcopy(self.packet)
