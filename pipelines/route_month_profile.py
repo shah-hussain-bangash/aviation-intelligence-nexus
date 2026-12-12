@@ -5,6 +5,7 @@ output is written only under .local and is not approved for public release.
 """
 import argparse
 import csv
+from datetime import date
 import hashlib
 import io
 import json
@@ -128,7 +129,13 @@ def _validate_indicator_consistency(archive, expected_sha256, period, expected_r
                     require(rows <= MAX_ROWS and None not in row
                             and all(value is not None for value in row.values()), "Malformed CSV row")
                     require((row.get("") or "").strip() == "", "Non-empty value under unnamed CSV column")
-                    require(row["FlightDate"].startswith(period + "-"), "Flight date outside declared month")
+                    try:
+                        flight_date = date.fromisoformat(row["FlightDate"]).isoformat()
+                    except (TypeError, ValueError) as error:
+                        raise ValueError("Invalid BTS flight date") from error
+                    require(flight_date == row["FlightDate"]
+                            and flight_date.startswith(period + "-"),
+                            "Flight date is non-canonical or outside declared month")
                     cancelled = float(row["Cancelled"])
                     diverted = float(row["Diverted"])
                     require(cancelled in (0.0, 1.0) and diverted in (0.0, 1.0), "Invalid cancellation/diversion flag")
