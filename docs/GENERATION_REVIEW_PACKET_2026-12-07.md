@@ -138,3 +138,9 @@ No model was run for this draft packet. No case has a pass/fail result. The earl
 
 **Next gate:** a human reviewer approves or edits the eight questions and source-bound expected answers; then freeze packet/source hashes and acceptance rules before execution. A qualified fresh evaluation and semantic acceptance remain pending.
 
+
+## Source-consistency inspection — 12 December 2026
+
+The draft expected answers and quoted passages for P27–P34 were compared with their cited project documents on repository revision `091d636709f5bd11263be7e60c78a6c20b132cd4`. The reviewed statements were supported by the cited passages; no contradiction was identified in this limited source check.
+
+This is an assistant-performed source consistency inspection only. It is not independent human editorial approval, a gold-label decision, a model run, semantic evaluation, or a test result. The packet remains draft, unfrozen, and unexecuted. A human reviewer must still approve or revise the questions, answer boundaries, ambiguity notes, and evaluation rules. Freeze the final reviewed content and source hashes only after that review.
