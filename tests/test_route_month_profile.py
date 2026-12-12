@@ -155,6 +155,33 @@ class RouteMonthProfileTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Invalid BTS flight date"):
                 _validate_indicator_consistency(archive, digest, "2025-02", 1)
 
+    def test_aggregate_rejects_overlapping_cancelled_and_diverted_row(self):
+        with tempfile.TemporaryDirectory() as folder:
+            database = Path(folder) / "overlap.sqlite3"
+            connection = sqlite3.connect(database)
+            try:
+                connection.execute(
+                    """CREATE TABLE flights (
+                        source TEXT, flight_date TEXT, origin TEXT, destination TEXT,
+                        cancelled INTEGER, diverted INTEGER, departure_delay_minutes REAL
+                    )"""
+                )
+                connection.execute(
+                    "INSERT INTO flights VALUES (?,?,?,?,?,?,?)",
+                    ("BTS_REPORTING_CARRIER", "2025-01-02", "JFK", "LAX", 1, 1, None),
+                )
+                connection.commit()
+            finally:
+                connection.close()
+            with self.assertRaisesRegex(ValueError, "outcome counts do not partition source rows"):
+                _aggregate(database, "JFK")
+
+    def test_profile_rejects_non_partitioned_route_month_counts(self):
+        profile = profile_fixture()
+        profile["groups"][0]["cancelled"] = 1
+        with self.assertRaisesRegex(ValueError, "outcome counts do not partition source rows"):
+            _validate_profile(profile)
+
     def test_profile_accepts_reconciled_counts_and_intervals(self):
         self.assertEqual(_validate_profile(profile_fixture())["format"], "ain-route-month-profile-v1")
 
