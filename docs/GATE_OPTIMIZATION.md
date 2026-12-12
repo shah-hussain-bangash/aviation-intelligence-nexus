@@ -31,7 +31,7 @@ All three returned optimal, independently feasible plans locally. Costs across d
 - SQLite migration 5 adds a separate table without replacing flight, identity or prediction history records. A response is successful only after persistence succeeds.
 - Retry keys are owner scoped. Same key and scenario replays the saved result; conflicting reuse returns 409. Saved records include actor, UTC timestamp, scenario and implementation hashes. Local history is not tamper-proof auditing.
 
-Tests cover known solutions, exhaustive enumeration of a small independent problem, insufficient capacity, incompatible aircraft, buffer boundaries, rejected conflicts, time-limited/fractional solver outputs, validation, authenticated persistence/replay and viewer restrictions. The complete suite currently passes 51 Python and 11 Node tests.
+Focused gate tests cover known solutions, exhaustive enumeration of a small independent problem, insufficient capacity, incompatible aircraft, buffer boundaries, rejected conflicts, time-limited/fractional solver outputs, validation, authenticated persistence/replay and viewer restrictions. The 51 Python and 11 Node totals in this historical gate note are not current suite totals; use checks for the exact revision under review to establish current verification status.
 
 Browser verification on 19 November 2026 used the normal signed-in dashboard and confirmed all three scenarios above, persisted history review and a downloaded JSON export. At 390 pixels the form and metric cards remained readable without page overflow. Existing flight records and prediction history remained available after migration and restart.
 
