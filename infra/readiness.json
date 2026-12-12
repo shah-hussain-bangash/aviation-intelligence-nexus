@@ -458,7 +458,7 @@
       "evidence": [
         {
           "path": "docs/GATE_OPTIMIZATION.md",
-          "sha256": "b6b243a273630a58fb934f7c955af57ccd796f8eced88247830781de171c47d2"
+          "sha256": "248e7091d69e75c6aaafd8e586cdf2227de3cedf5807ab1fe66eb8ae123dc4cb"
         },
         {
           "path": "docs/reports/Gate_Optimization_Demo.json",
