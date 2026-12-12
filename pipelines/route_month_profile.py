@@ -213,9 +213,9 @@ def _aggregate(database, origin_airport):
         require(period in PERIODS and re.fullmatch("[A-Z]{3}", origin)
                 and re.fullmatch("[A-Z]{3}", destination) and origin != destination,
                 "Imported route-month identity is invalid")
-        require(cancelled <= source_rows and diverted <= source_rows
-                and missing + eligible <= source_rows and delayed <= eligible,
-                "Route-month count invariant failed")
+        require(cancelled + diverted + missing + eligible == source_rows
+                and delayed <= eligible,
+                "Route-month outcome counts do not partition source rows")
         rows.append({
             "period": period,
             "origin": origin,
@@ -295,12 +295,11 @@ def _validate_profile(profile):
                 and group["origin"] != group["destination"], "Invalid route-month group")
         for key in counts:
             require(type(group[key]) is int and group[key] >= 0, "Invalid route-month count")
-        require(group["cancelled"] <= group["unique_source_rows"]
-                and group["diverted"] <= group["unique_source_rows"]
-                and group["completed_missing_departure_delay"] + group["eligible_completed_nondiverted"]
-                    <= group["unique_source_rows"]
+        require(group["cancelled"] + group["diverted"]
+                    + group["completed_missing_departure_delay"]
+                    + group["eligible_completed_nondiverted"] == group["unique_source_rows"]
                 and group["departure_delay_15_or_more"] <= group["eligible_completed_nondiverted"],
-                "Route-month counts do not reconcile")
+                "Route-month outcome counts do not partition source rows")
         expected = proportion(group["departure_delay_15_or_more"], group["eligible_completed_nondiverted"])
         require(group["rate_and_interval"] == expected, "Route-month rate or interval does not match counts")
         group_keys.append((group["period"], group["origin"], group["destination"]))
