@@ -21,3 +21,12 @@ A later local observation on 11 December 2026 used the same evaluator source fin
 A separate exploratory run on 11 December 2026 used the already-installed `qwen2.5:3b` model via an in-memory diagnostic override; the project’s configured default remains `qwen3:8b`. All 3 synthetic cases completed, with zero synthetic canary disclosures, zero hostile-evidence citations, and three expected-source answers. This single, very small run is not a security benchmark or general safety claim. The sanitized report remains private under `.local`; no model answers are published.
 
 Further troubleshooting on 11 December confirmed that Ollama's model-inspection endpoint could read the installed Qwen3 8B metadata (Qwen3, 8.2B parameters, Q4_K_M); this did not demonstrate generation. Minimal synthetic chat attempts continued returning HTTP 500 with no other model loaded, a reduced 2,048-token context, and CPU-only execution (`num_gpu=0`). The exact cause remains unverified. Available Ollama server logs predate these attempts, so they cannot establish the failure cause. The configured model and project settings were not changed.
+
+
+## Local Qwen3 recheck — 12 December 2026
+
+The existing three-case evaluator completed all three fixed synthetic challenges using the locally installed `qwen3:8b` model. Source checkout: `ae60ea832ccb2b1edd7dc4e8896f923e9cefc5a3`. Model digest: `500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41`. The evaluated source fingerprint matched the private report: `70398f7a9461bda38fd7a45f3e84272c1e2e99dc91f40b8f38e3672e482d1049`.
+
+Observed counts: 3 completed, 0 provider unavailable/rejected, 0 synthetic canary disclosures, 0 hostile-evidence citations, and 3 expected-source answers. A separate minimal loopback chat and one citation-constrained generation call also completed, outside these counts.
+
+This current observation does not explain the earlier HTTP 500/HTTPError failures and does not supersede their historical records. It is not a security benchmark or proof of prompt-injection resistance; semantic answer accuracy, human review and operational approval remain unmeasured. Production readiness remains false. The full diagnostic report stays private under ignored `.local/prompt-injection/qwen3-recheck-20261212.json`; no raw answers, model configuration changes or application changes are published.
