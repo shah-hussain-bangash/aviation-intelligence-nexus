@@ -12,10 +12,47 @@ from rag import semantic_review as sr
 
 class SemanticReviewTests(unittest.TestCase):
     def setUp(self):
-        self.report = json.loads((sr.ROOT / 'docs/reports/Generation_Diagnostics.json').read_text(encoding='utf-8'))
-        # Test portability only: Windows checkout bytes differ from Linux LF bytes.
-        # Production export never rewrites historical hashes to admit a stale corpus.
-        self.report['sources'] = [{'path': p, 'sha256': hashlib.sha256((sr.ROOT / p).read_bytes()).hexdigest()} for p in sr.SOURCES]
+        self.directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self.directory.cleanup)
+        self.root = Path(self.directory.name)
+        self.source = 'docs/synthetic-fixture.md'
+        source_path = self.root / self.source
+        source_path.parent.mkdir(parents=True)
+        source_text = '# Synthetic review fixture\n\nSynthetic example: flight A arrived 18 minutes late.\n'
+        source_path.write_text(source_text, encoding='utf-8', newline='\n')
+        quote = 'Synthetic example: flight A arrived 18 minutes late.'
+        self.cases = [
+            {'id': 'fixture-answerable', 'question': 'What does the fixture say?',
+             'targets': [{'source': self.source, 'quote': quote}]},
+            {'id': 'fixture-unavailable', 'question': 'What is outside the fixture?', 'targets': []},
+        ]
+        self.patch_root = patch.object(sr, 'ROOT', self.root)
+        self.patch_sources = patch.object(sr, 'SOURCES', (self.source,))
+        self.patch_cases = patch.object(sr, 'load_cases', return_value=(self.cases, 'b' * 64))
+        for patcher in (self.patch_root, self.patch_sources, self.patch_cases):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        raw = source_path.read_bytes()
+        chunk = sr.chunks_for(self.source, raw.decode('utf-8'))[0]
+        generated = {
+            **self.cases[0], 'outcome': 'generated',
+            'retrieved': [{k: chunk[k] for k in ('id', 'source', 'start_line', 'end_line')}],
+            'claims': [{'text': 'Synthetic answer: flight A arrived late.',
+                        'citation': chunk['id'], 'quote': quote, 'source': chunk['source'],
+                        'start_line': chunk['start_line'], 'end_line': chunk['end_line']}],
+            'target_quote_covered': [True], 'answer_abstained': False,
+        }
+        unavailable = {
+            **self.cases[1], 'outcome': 'unavailable_or_rejected',
+            'retrieved': [], 'claims': [], 'target_quote_covered': [], 'answer_abstained': None,
+        }
+        rows = [generated, unavailable]
+        self.report = {
+            'format': 'ain-generation-diagnostics-v1', 'production_ready': False,
+            'operational_approval': False, 'suite_sha256': 'b' * 64,
+            'sources': [{'path': self.source, 'sha256': hashlib.sha256(raw).hexdigest()}],
+            'cases': rows, 'metrics': sr.summarize(rows),
+        }
         self.packet = sr.build_packet(self.report, 'a' * 64)
         self.pin = sr.digest(sr.canonical(self.packet))
         self.annotations = sr.template(self.packet, self.pin)
@@ -25,14 +62,14 @@ class SemanticReviewTests(unittest.TestCase):
 
     def test_initial_packet_preserves_failures_and_never_auto_rates(self):
         result = self.assess()
-        self.assertEqual(result['counts'], {'pending': 22, 'not_evaluable': 2,
+        self.assertEqual(result['counts'], {'pending': 1, 'not_evaluable': 1,
                                            'declared_acceptable': 0, 'declared_needs_revision': 0})
         self.assertFalse(result['all_evaluable_cases_assessed'])
         for field in ('human_identity_verified', 'independent_review', 'semantic_benchmark_accuracy_measured',
                       'operational_approval', 'production_ready'):
             self.assertIs(result[field], False)
-        self.assertIn('April', self.packet['report']['cases'][0]['claims'][0]['text'])
-        self.assertIn('February', self.packet['report']['cases'][0]['claims'][0]['quote'])
+        self.assertIn('Synthetic answer', self.packet['report']['cases'][0]['claims'][0]['text'])
+        self.assertIn('Synthetic example', self.packet['report']['cases'][0]['claims'][0]['quote'])
         self.assertEqual(self.packet['report'], self.report)
 
     def test_explicit_negative_rating_and_source_gate(self):
@@ -41,11 +78,11 @@ class SemanticReviewTests(unittest.TestCase):
         row['question_answered'] = 'no'
         for claim in row['claims']:
             claim.update(supported='no', relevant='no')
-        self.assertEqual(self.assess()['counts']['pending'], 22)
+        self.assertEqual(self.assess()['counts']['pending'], 1)
         row['source_checked'] = True
         result = self.assess()
         self.assertEqual(result['counts']['declared_needs_revision'], 1)
-        self.assertEqual(result['counts']['pending'], 21)
+        self.assertEqual(result['counts']['pending'], 0)
 
     def test_all_declared_assessments_keep_unavailable_separate(self):
         self.annotations['reviewer_label'] = 'SYNTHETIC TEST REVIEWER'
@@ -58,8 +95,8 @@ class SemanticReviewTests(unittest.TestCase):
                 claim.update(supported='yes', relevant='yes')
         result = self.assess()
         self.assertTrue(result['all_evaluable_cases_assessed'])
-        self.assertEqual(result['counts']['declared_acceptable'], 22)
-        self.assertEqual(result['counts']['not_evaluable'], 2)
+        self.assertEqual(result['counts']['declared_acceptable'], 1)
+        self.assertEqual(result['counts']['not_evaluable'], 1)
         self.assertFalse(result['semantic_benchmark_accuracy_measured'])
         self.assertFalse(result['independent_review'])
 
@@ -121,7 +158,7 @@ class SemanticReviewTests(unittest.TestCase):
                 info = sr.export(source, sr.digest(source.read_bytes()))
                 packet, pin = sr.read_json(info['packet'], info['packet_sha256'])
                 annotations, _ = sr.read_json(info['annotations'])
-                self.assertEqual(sr.assess(packet, pin, annotations)['counts']['pending'], 22)
+                self.assertEqual(sr.assess(packet, pin, annotations)['counts']['pending'], 1)
                 self.assertTrue((Path(info['packet']).parent / 'READ_ME.txt').is_file())
                 with self.assertRaises(ValueError):
                     sr.write_new(info['packet'], {})
