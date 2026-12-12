@@ -44,3 +44,15 @@ The report-only container scan was rechecked and its 11 High advisory IDs were g
 Source inspection of the Dockerfile and Compose file records a non-root API process, internal API access, loopback web publishing, read-only container roots, dropped capabilities, and process limits. Those configuration facts do not establish advisory reachability or exploitability. The repeated scan and this source note are documented in [container vulnerability reports](CONTAINER_VULNERABILITY_REPORTS.md). CI run [48780729605](https://github.com/shah-hussain-bangash/aviation-intelligence-nexus/actions/runs/48780729605) passed validation, container smoke, Ubuntu Python, and Windows Python checks on PR revision `83cd0ad3937e69f5b58ccb6d4235fca12e1edc12`.
 
 No application code, base image, local runtime, or deployment changed. This review does not close any of the seven phase exit gates. Phase 1 current-revision browser acceptance, Phase 2 objective and source-purpose decisions, and the human RAG review remain open.
+
+### Phase 4 agent authority source review — 12 December 2026
+
+Source inspection at repository revision `acb3084bdad191e7d7ffb36ce405c0d082744417` confirmed the current agent boundary:
+
+- The custom single-agent runtime allows eight named research tools, with at most three required tools. Tool schemas and the dispatcher prevent the model from supplying executable SQL, shell commands, file paths, or destination URLs. The route tool requires exact user-selected airport scope; gate simulation requires explicit opt-in and uses the synthetic fixture.
+- Queue submission, claim, and cancellation recheck active account role, session, ownership and case-version context. Case-bound submissions are restricted to admin/researcher roles and the owner's open case at the selected version.
+- The runtime records `operational_writes: false`, bounds planner/tool/report calls, and leaves completed reports awaiting human review. The project has one custom tool-calling agent; it is not a multi-agent framework or distributed autonomous service.
+
+Relevant source: `agents/tools.py`, `agents/runtime.py`, `agents/jobs.py`, `services/api/case_jobs.py`, and `services/api/agent_operations.py`. Related implementation limits are described in [the investigation-agent documentation](INVESTIGATION_AGENT.md) and [route-agent integration record](ROUTE_AGENT_INTEGRATION.md).
+
+This was source inspection only. No model, agent job, test suite, or dashboard action was run in this review. It does not qualify semantic correctness, current-revision user acceptance, organizational automation authority, or production readiness. Phase 4 remains open pending an owner-authorized connected workflow review with human acceptance and interruption/role evidence.
