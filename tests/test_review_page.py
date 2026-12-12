@@ -12,10 +12,54 @@ from rag import semantic_review as sr
 
 
 class ReviewPageTests(unittest.TestCase):
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self.directory.cleanup)
+        self.root = Path(self.directory.name)
+        self.source = 'docs/synthetic-fixture.md'
+        source_path = self.root / self.source
+        source_path.parent.mkdir(parents=True)
+        source_text = '# Synthetic review fixture\n\nSynthetic example: flight A arrived 18 minutes late.\n'
+        source_path.write_text(source_text, encoding='utf-8', newline='\n')
+        quote = 'Synthetic example: flight A arrived 18 minutes late.'
+        self.cases = [
+            {'id': 'fixture-answerable', 'question': 'What does the fixture say?',
+             'targets': [{'source': self.source, 'quote': quote}]},
+            {'id': 'fixture-unavailable', 'question': 'What is outside the fixture?', 'targets': []},
+        ]
+        patchers = (
+            patch.object(sr, 'ROOT', self.root),
+            patch.object(sr, 'SOURCES', (self.source,)),
+            patch.object(sr, 'load_cases', return_value=(self.cases, 'b' * 64)),
+        )
+        for patcher in patchers:
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        raw = source_path.read_bytes()
+        chunk = sr.chunks_for(self.source, raw.decode('utf-8'))[0]
+        generated = {
+            **self.cases[0], 'outcome': 'generated',
+            'retrieved': [{k: chunk[k] for k in ('id', 'source', 'start_line', 'end_line')}],
+            'claims': [{'text': 'Synthetic answer: flight A arrived late.',
+                        'citation': chunk['id'], 'quote': quote, 'source': chunk['source'],
+                        'start_line': chunk['start_line'], 'end_line': chunk['end_line']}],
+            'target_quote_covered': [True], 'answer_abstained': False,
+        }
+        unavailable = {
+            **self.cases[1], 'outcome': 'unavailable_or_rejected',
+            'retrieved': [], 'claims': [], 'target_quote_covered': [], 'answer_abstained': None,
+        }
+        rows = [generated, unavailable]
+        report = {
+            'format': 'ain-generation-diagnostics-v1', 'production_ready': False,
+            'operational_approval': False, 'suite_sha256': 'b' * 64,
+            'sources': [{'path': self.source, 'sha256': hashlib.sha256(raw).hexdigest()}],
+            'cases': rows, 'metrics': sr.summarize(rows),
+        }
+        self._packet = sr.build_packet(report, 'a' * 64)
+
     def packet(self):
-        report = json.loads((sr.ROOT / 'docs/reports/Generation_Diagnostics.json').read_text(encoding='utf-8'))
-        report['sources'] = [{'path': p, 'sha256': hashlib.sha256((sr.ROOT / p).read_bytes()).hexdigest()} for p in sr.SOURCES]
-        return sr.build_packet(report, 'a' * 64)
+        return json.loads(json.dumps(self._packet))
 
     def resume_fixture(self, folder):
         packet = self.packet()
