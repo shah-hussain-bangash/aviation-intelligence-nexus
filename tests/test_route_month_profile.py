@@ -138,6 +138,23 @@ class RouteMonthProfileTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "DepDelay and DepDel15 disagree"):
                 _validate_indicator_consistency(archive, digest, "2025-01", 1)
 
+    def test_raw_rescan_rejects_non_calendar_date_with_matching_month_prefix(self):
+        fields = ["FlightDate", "Reporting_Airline", "Flight_Number_Reporting_Airline",
+                  "Origin", "Dest", "CRSDepTime", "DepDelay", "ArrDelay",
+                  "Cancelled", "Diverted", "DepDel15", ""]
+        csv_text = io.StringIO(newline="")
+        writer = csv.writer(csv_text)
+        writer.writerow(fields)
+        writer.writerow(["2025-02-30", "AA", "1", "JFK", "LAX", "0900",
+                         "14", "", "0", "0", "0", ""])
+        with tempfile.TemporaryDirectory() as folder:
+            archive = Path(folder) / "invalid-date.zip"
+            with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as zipped:
+                zipped.writestr("data.csv", csv_text.getvalue())
+            digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+            with self.assertRaisesRegex(ValueError, "Invalid BTS flight date"):
+                _validate_indicator_consistency(archive, digest, "2025-02", 1)
+
     def test_profile_accepts_reconciled_counts_and_intervals(self):
         self.assertEqual(_validate_profile(profile_fixture())["format"], "ain-route-month-profile-v1")
 
