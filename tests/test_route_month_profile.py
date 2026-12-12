@@ -20,6 +20,7 @@ from pipelines.route_month_profile import (
     ROOT,
     _aggregate,
     _validate_profile,
+    _validate_indicator_consistency,
     proportion,
 )
 
@@ -119,6 +120,23 @@ class RouteMonthProfileTests(unittest.TestCase):
         self.assertEqual(february["eligible_completed_nondiverted"], 0)
         self.assertIsNone(february["rate_and_interval"]["rate"])
         self.assertIsNone(february["rate_and_interval"]["wilson_95"])
+
+    def test_raw_indicator_rescan_rejects_inconsistent_delay_flag(self):
+        fields = ["FlightDate", "Reporting_Airline", "Flight_Number_Reporting_Airline",
+                  "Origin", "Dest", "CRSDepTime", "DepDelay", "ArrDelay",
+                  "Cancelled", "Diverted", "DepDel15", ""]
+        csv_text = io.StringIO(newline="")
+        writer = csv.writer(csv_text)
+        writer.writerow(fields)
+        writer.writerow(["2025-01-02", "AA", "1", "JFK", "LAX", "0900",
+                         "14", "", "0", "0", "1", ""])
+        with tempfile.TemporaryDirectory() as folder:
+            archive = Path(folder) / "inconsistent.zip"
+            with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as zipped:
+                zipped.writestr("data.csv", csv_text.getvalue())
+            digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+            with self.assertRaisesRegex(ValueError, "DepDelay and DepDel15 disagree"):
+                _validate_indicator_consistency(archive, digest, "2025-01", 1)
 
     def test_profile_accepts_reconciled_counts_and_intervals(self):
         self.assertEqual(_validate_profile(profile_fixture())["format"], "ain-route-month-profile-v1")
