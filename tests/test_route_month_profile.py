@@ -82,6 +82,14 @@ def profile_fixture():
 
 
 class RouteMonthProfileTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        private_root = ROOT / ".local"
+        is_junction = getattr(private_root, "is_junction", lambda: False)
+        if private_root.is_symlink() or is_junction():
+            raise RuntimeError("Refusing redirected private test directory")
+        private_root.mkdir(exist_ok=True)
+
     def test_aggregate_counts_exclusions_and_zero_denominator(self):
         with tempfile.TemporaryDirectory(dir=ROOT / ".local") as folder:
             database = Path(folder) / "fixture.sqlite3"
