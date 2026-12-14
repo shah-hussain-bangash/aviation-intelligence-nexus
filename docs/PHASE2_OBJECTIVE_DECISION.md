@@ -228,3 +228,6 @@ Source inspection only; no archive or runtime state was changed, and no test was
 This update supersedes earlier “no inquiry sent” statements in this document, which described the state before the inquiry was sent. The connected mailbox shows that on 11 December 2026 an inquiry was sent to the BTS Aviation Facts and Figures contact asking whether the exact January–May 2025 TranStats monthly archives may support publicly displayed aggregated route-month statistics, what attribution or restrictions apply, and whether the related Data.gov catalog license covers those archive files.
 
 A mailbox search on 12 December found no response. The send record does not establish receipt, that this mailbox is the rights decision-maker, or approval. Archive-specific reuse rights and permitted purposes remain **unverified**. No public numerical results, raw archives, or operational claims are authorized by this inquiry.
+
+## Rights inquiry follow-up status — 14 December 2026
+A connected Gmail search on 14 December found no reply to the 11 December BTS inquiry. This is only an inbox observation; it does not establish receipt or a rights decision. Archive-specific reuse permission remains unverified, and no public numerical results or operational use are authorized by the inquiry.
