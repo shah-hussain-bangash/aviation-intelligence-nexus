@@ -1,8 +1,8 @@
 # First chronological model dataset
 
-The local database now holds **1,645,503 flights** from January through March 2025. Data comes from the [official BTS reporting-carrier monthly archives](https://transtats.bts.gov/PREZIP/); it covers US domestic operations, not UAE airlines. Import receipts are stored under `docs/reports/BTS_2025_*_Import.json`.
+At the time this first chronological dataset milestone was recorded, the local database held **1,645,503 flights** from January through March 2025. This is the historical Q1 dataset count, not the current database total. Data comes from the [official BTS reporting-carrier monthly archives](https://transtats.bts.gov/PREZIP/); it covers US domestic operations, not UAE airlines. Import receipts are stored under `docs/reports/BTS_2025_*_Import.json`.
 
-This milestone prepares data only. No model has been trained, no accuracy is claimed, and no dashboard integration is completed.
+At that stage this milestone prepared data only: no model had yet been trained, no accuracy had been claimed, and dashboard integration had not been completed. Those statements describe the original milestone, not the current project state.
 
 ## Reproduce
 
