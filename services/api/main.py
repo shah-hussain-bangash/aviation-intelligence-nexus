@@ -18,6 +18,7 @@ from fastapi.responses import JSONResponse
 from services.api.configuration import validate_environment
 from services.api.migrations import MigrationHistoryError, history_version, require_current
 from infra.recovery_state import require_complete_restore
+from infra.process_lock import DatabaseProcessLock, ProcessLockUnavailable
 
 # Fail before project imports resolve state paths or construct services.
 validate_environment(os.environ)
@@ -226,15 +227,23 @@ def create_app(database: Path | None = None, model_directory: Path | None = None
 
     @asynccontextmanager
     async def lifespan(app):
-        initialize(database)
-        agent_store.recover()
-        monitor.start()
-        job_worker.start()
+        process_lock = DatabaseProcessLock(database)
         try:
+            process_lock.acquire()
+        except ProcessLockUnavailable as exc:
+            raise RuntimeError('Another AIN API process already owns this database; stop it before starting a second instance.') from exc
+        try:
+            initialize(database)
+            agent_store.recover()
+            monitor.start()
+            job_worker.start()
             yield
         finally:
-            await job_worker.stop()
-            await monitor.stop()
+            try:
+                await job_worker.stop()
+                await monitor.stop()
+            finally:
+                process_lock.release()
 
     app = FastAPI(
         title="Aviation Intelligence Nexus — Local API",
@@ -917,3 +926,4 @@ def create_app(database: Path | None = None, model_directory: Path | None = None
 
 
 app = create_app()
+
