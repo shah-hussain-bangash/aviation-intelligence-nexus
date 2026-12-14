@@ -56,3 +56,12 @@ Source inspection at repository revision `acb3084bdad191e7d7ffb36ce405c0d0827444
 Relevant source: `agents/tools.py`, `agents/runtime.py`, `agents/jobs.py`, `services/api/case_jobs.py`, and `services/api/agent_operations.py`. Related implementation limits are described in [the investigation-agent documentation](INVESTIGATION_AGENT.md) and [route-agent integration record](ROUTE_AGENT_INTEGRATION.md).
 
 This was source inspection only. No model, agent job, test suite, or dashboard action was run in this review. It does not qualify semantic correctness, current-revision user acceptance, organizational automation authority, or production readiness. Phase 4 remains open pending an owner-authorized connected workflow review with human acceptance and interruption/role evidence.
+
+
+### Regression-fixture repair verification — 12 December 2026
+
+After correcting stale review-test fixtures and refreshing the changed readiness evidence fingerprint, GitHub Actions [run 48959469559](https://github.com/shah-hussain-bangash/aviation-intelligence-nexus/actions/runs/48959469559) passed all four jobs on PR head `5d1a2d3b8010f93f59000ce56af5ec86a57ebcb9`: project validation, Ubuntu Python, Windows Python, and container smoke. Both Python jobs ran 1,054 tests; Ubuntu reported 9 skips, while Windows reported none. The validation job and the packaged container smoke job also completed successfully.
+
+The semantic-review and review-page tests now construct small synthetic packets bound to their own temporary source documents. They no longer rewrite source hashes on an older retained diagnostics report while keeping stale passage IDs. A drift mutation now changes the suite fingerprint to a distinct value. The readiness catalog’s Gate Optimization evidence fingerprint matches the updated document. These were test-fixture and evidence-catalog corrections; the source provenance guard and application behavior were not relaxed.
+
+This is CI evidence for the cited PR revision only. It does not close any phase exit gate or establish browser acceptance, human review, production readiness, or deployment qualification. PR #86 remains draft, open, unmerged, and undeployed.
