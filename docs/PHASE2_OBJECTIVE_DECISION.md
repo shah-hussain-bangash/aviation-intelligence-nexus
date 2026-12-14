@@ -2,6 +2,8 @@
 
 **Working scope selected 10 December 2026 for continued local portfolio development:** retrospective descriptive delay exposure by airport, route and month using the retained U.S. BTS reporting sample. A portfolio reviewer/analyst is the assumed reader of these historical descriptions; no airline decision user or operational use has been approved. Source-purpose/rights and business-relevance approval remain open. For JFK, the standard-time boundary assignment is now backed by an official-source point-in-polygon check; the IANA-zone derivation and independent review remain open. This is not a forecast, airline operational decision support, source-rights determination or airline approval. No new source or model is authorized by this working scope.
 
+**Source-purpose inquiry status (14 December 2026):** a request for reuse guidance was sent to the BTS Aviation Facts and Figures Program on 11 December. No reply was present in the connected Gmail search when checked on 14 December. Silence is not permission or a rights determination; public-display and redistribution approval remain pending.
+
 ## Evidence already available
 
 - The retained U.S. BTS archive window is January–May 2025, covering 2,835,101 reported rows across five monthly archives. The January preparation produced 31 eligible JFK daily observations; the monthly comparison reports 42,563 JFK records across 151 eligible days.
