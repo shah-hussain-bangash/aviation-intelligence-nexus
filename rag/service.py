@@ -90,8 +90,10 @@ class Knowledge:
         ranked = [int(i) for i in np.argsort(-scores) if lexical[i] >= .035 and semantic[i] >= .25
                   and (source_document is None or payload['chunks'][i]['source']==source_document)][:3]
         if source_document is not None and ranked:
-            # An explicitly selected small document needs contextual coverage, not just its three best headings.
-            ranked=[int(i) for i in np.argsort(-scores) if payload['chunks'][i]['source']==source_document][:8]
+            # Keep broader document-scope coverage bounded to passages that still meet
+            # the same lexical and semantic relevance floor as the general retrieval path.
+            ranked=[int(i) for i in np.argsort(-scores)
+                if payload['chunks'][i]['source']==source_document and lexical[i] >= .035 and semantic[i] >= .25][:8]
         evidence = [{**payload['chunks'][i], 'score': round(float(scores[i]), 4),
             'source_sha256': next(s['sha256'] for s in payload['sources'] if s['path'] == payload['chunks'][i]['source']),
             'source_url': 'https://github.com/shah-hussain-bangash/aviation-intelligence-nexus/blob/' + payload['revision'] + '/' + payload['chunks'][i]['source'] + '#L' + str(payload['chunks'][i]['start_line'])}
