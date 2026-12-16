@@ -15,8 +15,8 @@
         "P12",
         "P13"
       ],
-      "local_progress": "Local authenticated research API, histories, solver, document Q&A and bounded investigation endpoints are implemented.",
-      "remaining": "Operational case/outcome services, durable jobs and reviewed deployed API acceptance remain outstanding.",
+      "local_progress": "Local authenticated research API, histories, solver, document Q&A, owner-scoped research cases/outcomes and bounded SQLite-backed investigation jobs are implemented. PR #90 adds single-host database ownership with primary-only startup recovery and worker lifecycle; hosted verification is recorded in docs/RELEASE_READINESS.md.",
+      "remaining": "Airline operational case/outcome integration, externally managed job orchestration and independently reviewed deployed API acceptance remain outstanding.",
       "acceptance": "Integrated deployed APIs pass success, failure and authorization tests.",
       "production_accepted": false,
       "evidence": [
