@@ -234,14 +234,16 @@ def create_app(database: Path | None = None, model_directory: Path | None = None
             raise RuntimeError('Another AIN API process already owns this database; stop it before starting a second instance.') from exc
         try:
             initialize(database)
-            agent_store.recover()
-            monitor.start()
-            job_worker.start()
+            if process_lock.is_primary:
+                agent_store.recover()
+                monitor.start()
+                job_worker.start()
             yield
         finally:
             try:
-                await job_worker.stop()
-                await monitor.stop()
+                if process_lock.is_primary:
+                    await job_worker.stop()
+                    await monitor.stop()
             finally:
                 process_lock.release()
 
