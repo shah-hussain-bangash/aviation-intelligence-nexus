@@ -59,7 +59,7 @@ class DatabaseProcessLockTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
 
 
-    def test_nested_app_worker_survives_primary_shutdown(self):
+    def test_only_primary_app_manages_worker_and_nested_close_keeps_lock(self):
         with patch.dict('os.environ', {'AIN_AGENT_JOBS': '1'}), patch('services.api.main.AgentStore.recover') as recover:
             primary = create_app(self.database)
             nested = create_app(self.database)
@@ -70,14 +70,14 @@ class DatabaseProcessLockTests(unittest.TestCase):
                 nested_client.__enter__()
                 self.assertEqual(recover.call_count, 1)
                 self.assertTrue(primary.state.job_worker.status()['alive'])
-                self.assertTrue(nested.state.job_worker.status()['alive'])
-                primary_client.__exit__(None, None, None)
-                self.assertTrue(nested.state.job_worker.status()['alive'])
+                self.assertFalse(nested.state.job_worker.status()['alive'])
+                nested_client.__exit__(None, None, None)
+                self.assertTrue(primary.state.job_worker.status()['alive'])
                 blocked = self.child_attempt()
                 self.assertNotEqual(blocked.returncode, 0, blocked.stdout + blocked.stderr)
                 self.assertNotIn('ACQUIRED', blocked.stdout)
             finally:
-                nested_client.__exit__(None, None, None)
+                primary_client.__exit__(None, None, None)
             acquired = self.child_attempt()
             self.assertEqual(acquired.returncode, 0, acquired.stderr)
 
