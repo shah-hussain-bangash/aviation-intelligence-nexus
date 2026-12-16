@@ -116,6 +116,28 @@ class DatabaseProcessLockTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('ACQUIRED', result.stdout)
 
+    def test_reacquired_former_primary_becomes_secondary(self):
+        former_primary = DatabaseProcessLock(self.database).acquire()
+        current_primary = DatabaseProcessLock(self.database).acquire()
+        try:
+            self.assertTrue(former_primary.is_primary)
+            self.assertFalse(current_primary.is_primary)
+            former_primary.release()
+
+            # Re-entry while the other app still owns the shared OS lock must
+            # not retain stale primary status and replay startup recovery.
+            former_primary.acquire()
+            self.assertFalse(former_primary.is_primary)
+            blocked = self.child_attempt()
+            self.assertNotEqual(blocked.returncode, 0, blocked.stdout + blocked.stderr)
+            self.assertNotIn('ACQUIRED', blocked.stdout)
+        finally:
+            former_primary.release()
+            current_primary.release()
+
+        acquired = self.child_attempt()
+        self.assertEqual(acquired.returncode, 0, acquired.stderr)
+
     def test_nested_instance_does_not_release_process_protection_early(self):
         owner = DatabaseProcessLock(self.database).acquire()
         nested = DatabaseProcessLock(self.database).acquire()
