@@ -3,6 +3,7 @@ import json
 import tempfile
 import unittest
 from unittest.mock import patch
+from sklearn.feature_extraction.text import TfidfVectorizer
 import numpy as np
 from auth_helpers import authenticated_client
 from rag import index, ollama
@@ -50,6 +51,25 @@ class KnowledgeTests(unittest.TestCase):
         self.assertTrue(result['evidence']);self.assertLessEqual(len(result['evidence']),8)
         self.assertTrue(all(row['source']=='docs/DELAY_V2.md' for row in result['evidence']))
         with self.assertRaises(ValueError):self.knowledge.query(Question(question='What are the operational limitations?'),source_document='../private.txt')
+
+    def test_explicit_document_scope_excludes_unmatched_chunks(self):
+        source='docs/DELAY_V2.md'
+        chunks=[
+            {'id':'supported','source':source,'start_line':10,'end_line':10,
+             'heading':'Gate buffer','text':'The gate buffer is fifteen minutes.'},
+            {'id':'unrelated','source':source,'start_line':80,'end_line':80,
+             'heading':'Model evaluation','text':'Model evaluation uses a chronological May holdout.'},
+        ]
+        payload={'chunks':chunks,'sources':[{'path':source,'sha256':'a'*64}],
+                 'revision':'b'*40,'embedding_digest':'fixture-digest'}
+        vectorizer=TfidfVectorizer(stop_words='english',ngram_range=(1,2),sublinear_tf=True)
+        sparse=vectorizer.fit_transform([row['heading']+'\\n'+row['text'] for row in chunks])
+        dense=np.array([[1.0,0.0],[0.0,1.0]])
+        with patch.object(self.knowledge,'load',return_value=('c'*64,payload,vectorizer,sparse,dense)), \\
+             patch.object(ollama,'embed',return_value=[[1.0,0.0]]), \\
+             patch('rag.service.validate_vectors',side_effect=lambda values,count:np.asarray(values,dtype=float)):
+            result=self.knowledge.query(Question(question='What is the gate buffer duration?'),source_document=source)
+        self.assertEqual([row['id'] for row in result['evidence']],['supported'])
 
     def test_generated_claims_require_matching_quote_citation_and_numbers(self):
         evidence = [{'id':'c1','text':'The May ROC-AUC is 0.6506 in this research experiment.'}]
