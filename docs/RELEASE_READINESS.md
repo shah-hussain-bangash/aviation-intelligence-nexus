@@ -26,3 +26,8 @@ The **366-test count (279 Python and 87 Node)** belongs to the earlier readiness
 
 The next engineering priorities remain an independently recoverable off-site backup/key plan, owned external alerts, durable background workers, deployment rollback, managed HTTPS/identity, representative security/load/accessibility reviews and cloud acceptance. The exact sequence depends on the intended deployment environment and approved data scope.
 
+## Database process-ownership candidate — 16 December 2026
+
+PR #90 adds a cross-process operating-system lock for the local database and limits startup recovery and the background job worker to the primary same-process app instance. The latest head, `9690fe1a4a8089b1ddf35b64755e8dd7c1b2ab4a`, passed hosted [workflow run #49731616768](https://github.com/shah-hussain-bangash/aviation-intelligence-nexus/actions/runs/49731616768): validation and container smoke checks passed; Windows ran 1,062 tests with no skips; Ubuntu ran 1,062 tests with 9 skipped and the remaining 1,053 passing. Both suites included the former-primary reacquisition and primary-only worker lifecycle regressions.
+
+This is revision-bound hosted CI evidence, not local reproduction or release acceptance. It does not establish distributed locking, multi-host failover, cloud readiness, connected-browser behavior, or production qualification. PR #90 remains open and unmerged. The production requirements remain open pending their separate acceptance evidence.
