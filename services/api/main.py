@@ -237,14 +237,13 @@ def create_app(database: Path | None = None, model_directory: Path | None = None
             if process_lock.is_primary:
                 agent_store.recover()
                 monitor.start()
-            # Each live app in this process may service the queue. The SQLite
-            # claim transaction still permits only one running investigation.
-            job_worker.start()
+                # The primary app alone owns recovery and the queue worker.
+                job_worker.start()
             yield
         finally:
             try:
-                await job_worker.stop()
                 if process_lock.is_primary:
+                    await job_worker.stop()
                     await monitor.stop()
             finally:
                 process_lock.release()
