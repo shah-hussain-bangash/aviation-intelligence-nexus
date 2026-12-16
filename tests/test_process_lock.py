@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from infra.process_lock import DatabaseProcessLock, ProcessLockUnavailable
+from infra.process_lock import DatabaseProcessLock
 
 
 class DatabaseProcessLockTests(unittest.TestCase):
@@ -62,15 +62,19 @@ class DatabaseProcessLockTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('ACQUIRED', result.stdout)
 
-    def test_unavailable_lock_does_not_leave_this_instance_marked_as_owner(self):
+    def test_nested_instance_does_not_release_process_protection_early(self):
         owner = DatabaseProcessLock(self.database).acquire()
-        contender = DatabaseProcessLock(self.database)
+        nested = DatabaseProcessLock(self.database).acquire()
         try:
-            with self.assertRaises(ProcessLockUnavailable):
-                contender.acquire()
+            self.assertTrue(owner.is_primary)
+            self.assertFalse(nested.is_primary)
             owner.release()
-            contender.acquire()
-            self.assertTrue(contender.path.exists())
+            blocked = self.child_attempt()
+            self.assertNotEqual(blocked.returncode, 0, blocked.stdout + blocked.stderr)
+            self.assertNotIn('ACQUIRED', blocked.stdout)
         finally:
-            contender.release()
+            nested.release()
+        acquired = self.child_attempt()
+        self.assertEqual(acquired.returncode, 0, acquired.stderr)
+        self.assertIn('ACQUIRED', acquired.stdout)
 
