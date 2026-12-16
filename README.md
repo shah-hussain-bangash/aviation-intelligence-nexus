@@ -9,7 +9,7 @@ This project uses historical U.S. Bureau of Transportation Statistics (BTS) data
 - **Data science:** a documented chronological delay-classification experiment, a retained negative duration-regression experiment, and route/workload analysis. The measured delay-v2 result is research evidence only; its May threshold produces many false alerts and is not approved for operational use.
 - **Generative AI and agents:** local document retrieval and optional Ollama generation with source references; a bounded, read-only research agent with saved checkpoints. Mechanical quote checks do not establish semantic correctness. Human review remains pending.
 - **Operations research:** a mixed-integer optimizer and independent feasibility checker for synthetic gate scenarios, compared with a greedy baseline. No real airport allocation is performed.
-- **Engineering:** a local Python API and dashboard, role-checked research workflows, reproducible ingestion/evaluation tools, and documented local recovery exercises.
+- **Engineering:** a local Python API and dashboard, role-checked research workflows, reproducible ingestion/evaluation tools, and documented local recovery exercises. PR #90 also proposes a cross-process lock for the local database; only its primary same-process API instance performs startup recovery and runs the background worker. Its hosted checks passed, but this remains a local single-host safeguard, not distributed coordination or production qualification.
 
 ## Evidence and limitations
 
