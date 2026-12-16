@@ -63,11 +63,13 @@ class KnowledgeTests(unittest.TestCase):
         payload={'chunks':chunks,'sources':[{'path':source,'sha256':'a'*64}],
                  'revision':'b'*40,'embedding_digest':'fixture-digest'}
         vectorizer=TfidfVectorizer(stop_words='english',ngram_range=(1,2),sublinear_tf=True)
-        sparse=vectorizer.fit_transform([row['heading']+'\\n'+row['text'] for row in chunks])
+        sparse=vectorizer.fit_transform([row['heading']+'\n'+row['text'] for row in chunks])
         dense=np.array([[1.0,0.0],[0.0,1.0]])
-        with patch.object(self.knowledge,'load',return_value=('c'*64,payload,vectorizer,sparse,dense)), \\
-             patch.object(ollama,'embed',return_value=[[1.0,0.0]]), \\
-             patch('rag.service.validate_vectors',side_effect=lambda values,count:np.asarray(values,dtype=float)):
+        with (
+            patch.object(self.knowledge,'load',return_value=('c'*64,payload,vectorizer,sparse,dense)),
+            patch.object(ollama,'embed',return_value=[[1.0,0.0]]),
+            patch('rag.service.validate_vectors',side_effect=lambda values,count:np.asarray(values,dtype=float)),
+        ):
             result=self.knowledge.query(Question(question='What is the gate buffer duration?'),source_document=source)
         self.assertEqual([row['id'] for row in result['evidence']],['supported'])
 
