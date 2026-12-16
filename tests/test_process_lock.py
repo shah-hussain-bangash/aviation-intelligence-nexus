@@ -2,6 +2,9 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
+from fastapi.testclient import TestClient
+from services.api.main import create_app
 from pathlib import Path
 
 from infra.process_lock import DatabaseProcessLock
@@ -54,6 +57,29 @@ class DatabaseProcessLockTests(unittest.TestCase):
             secondary.release()
         result = self.child_attempt()
         self.assertEqual(result.returncode, 0, result.stderr)
+
+
+    def test_nested_app_worker_survives_primary_shutdown(self):
+        with patch.dict('os.environ', {'AIN_AGENT_JOBS': '1'}), patch('services.api.main.AgentStore.recover') as recover:
+            primary = create_app(self.database)
+            nested = create_app(self.database)
+            primary_client = TestClient(primary)
+            nested_client = TestClient(nested)
+            try:
+                primary_client.__enter__()
+                nested_client.__enter__()
+                self.assertEqual(recover.call_count, 1)
+                self.assertTrue(primary.state.job_worker.status()['alive'])
+                self.assertTrue(nested.state.job_worker.status()['alive'])
+                primary_client.__exit__(None, None, None)
+                self.assertTrue(nested.state.job_worker.status()['alive'])
+                blocked = self.child_attempt()
+                self.assertNotEqual(blocked.returncode, 0, blocked.stdout + blocked.stderr)
+                self.assertNotIn('ACQUIRED', blocked.stdout)
+            finally:
+                nested_client.__exit__(None, None, None)
+            acquired = self.child_attempt()
+            self.assertEqual(acquired.returncode, 0, acquired.stderr)
 
     def test_lock_can_be_acquired_after_owner_releases_it(self):
         lock = DatabaseProcessLock(self.database).acquire()
