@@ -41,6 +41,20 @@ class DatabaseProcessLockTests(unittest.TestCase):
         finally:
             lock.release()
 
+    def test_same_process_app_instances_share_one_primary_owner(self):
+        primary = DatabaseProcessLock(self.database).acquire()
+        secondary = DatabaseProcessLock(self.database).acquire()
+        try:
+            self.assertTrue(primary.is_primary)
+            self.assertFalse(secondary.is_primary)
+            primary.release()
+            result = self.child_attempt()
+            self.assertNotEqual(result.returncode, 0)
+        finally:
+            secondary.release()
+        result = self.child_attempt()
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_lock_can_be_acquired_after_owner_releases_it(self):
         lock = DatabaseProcessLock(self.database).acquire()
         lock.release()
