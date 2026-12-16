@@ -81,6 +81,34 @@ class DatabaseProcessLockTests(unittest.TestCase):
             acquired = self.child_attempt()
             self.assertEqual(acquired.returncode, 0, acquired.stderr)
 
+
+    def test_lock_released_after_initialization_failure(self):
+        app = create_app(self.database)
+        with patch('services.api.main.initialize', side_effect=RuntimeError('fixture init failure')):
+            client = TestClient(app)
+            with self.assertRaises(RuntimeError):
+                client.__enter__()
+        acquired = self.child_attempt()
+        self.assertEqual(acquired.returncode, 0, acquired.stderr)
+        self.assertIn('ACQUIRED', acquired.stdout)
+
+    def test_operating_system_releases_lock_after_owner_process_exit(self):
+        code = (
+            'import os,sys; from pathlib import Path; '
+            'from infra.process_lock import DatabaseProcessLock; '
+            'DatabaseProcessLock(Path(sys.argv[1])).acquire(); os._exit(0)'
+        )
+        exited = subprocess.run(
+            [sys.executable, '-c', code, str(self.database)],
+            cwd=Path(__file__).resolve().parents[1],
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        self.assertEqual(exited.returncode, 0, exited.stderr)
+        reacquired = DatabaseProcessLock(self.database).acquire()
+        reacquired.release()
+
     def test_lock_can_be_acquired_after_owner_releases_it(self):
         lock = DatabaseProcessLock(self.database).acquire()
         lock.release()
