@@ -30,6 +30,9 @@ class DatabaseProcessLock:
         with self._guard:
             if self._held_here:
                 raise RuntimeError('Database process lock is already held by this instance')
+            # An instance may have been primary in an earlier lifespan. Recompute
+            # ownership on every new acquisition before sharing an existing lock.
+            self.is_primary = False
             shared = self._held.get(self.path)
             if shared is not None:
                 shared['references'] += 1
