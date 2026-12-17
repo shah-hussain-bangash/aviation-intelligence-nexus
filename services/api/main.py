@@ -243,8 +243,10 @@ def create_app(database: Path | None = None, model_directory: Path | None = None
         finally:
             try:
                 if process_lock.is_primary:
-                    await job_worker.stop()
-                    await monitor.stop()
+                    try:
+                        await job_worker.stop()
+                    finally:
+                        await monitor.stop()
             finally:
                 process_lock.release()
 

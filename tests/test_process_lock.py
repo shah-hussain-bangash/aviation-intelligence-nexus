@@ -2,7 +2,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import AsyncMock, Mock, patch
 from fastapi.testclient import TestClient
 from services.api.main import create_app
 from pathlib import Path
@@ -153,4 +153,20 @@ class DatabaseProcessLockTests(unittest.TestCase):
         acquired = self.child_attempt()
         self.assertEqual(acquired.returncode, 0, acquired.stderr)
         self.assertIn('ACQUIRED', acquired.stdout)
+
+    def test_monitor_stops_and_lock_releases_if_worker_shutdown_raises(self):
+        app = create_app(self.database)
+        app.state.job_worker.start = Mock()
+        app.state.job_worker.stop = AsyncMock(side_effect=RuntimeError('synthetic worker shutdown failure'))
+        app.state.monitor.start = Mock()
+        app.state.monitor.stop = AsyncMock()
+        client = TestClient(app)
+        with patch('services.api.main.initialize'), patch('services.api.main.AgentStore.recover'):
+            client.__enter__()
+            with self.assertRaisesRegex(RuntimeError, 'synthetic worker shutdown failure'):
+                client.__exit__(None, None, None)
+        app.state.monitor.stop.assert_awaited_once()
+        reacquired = self.child_attempt()
+        self.assertEqual(reacquired.returncode, 0, reacquired.stderr)
+        self.assertIn('ACQUIRED', reacquired.stdout)
 
