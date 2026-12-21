@@ -130,9 +130,22 @@ class JobWorker:
         self.task = None
         self.last_poll = None
         self.last_error = None
+        self.pending_checkpoint = None
+
+    def _checkpoint(self, result):
+        try:
+            self.queue.store.checkpoint(result)
+        except Exception:
+            # Keep the terminal/requeue state in memory and retry its persistence
+            # before claiming more work. Never rerun the investigation to save it.
+            self.pending_checkpoint = result
+            raise
+        self.pending_checkpoint = None
 
     def tick(self):
         self.last_poll = now()
+        if self.pending_checkpoint is not None:
+            self._checkpoint(self.pending_checkpoint)
         item = self.queue.claim()
         if not item:
             return False
@@ -143,10 +156,10 @@ class JobWorker:
         except Conflict:
             # RUN_LOCK was occupied before any tool could start. Return this claim to the queue.
             result.update(state='queued')
-            self.queue.store.checkpoint(result)
+            self._checkpoint(result)
         except Exception:
             result.update(state='failed', error='Background execution stopped; inspect saved checkpoints before starting a new investigation.')
-            self.queue.store.checkpoint(result)
+            self._checkpoint(result)
         return True
 
     async def run(self):
