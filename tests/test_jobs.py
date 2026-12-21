@@ -121,6 +121,35 @@ class JobTests(unittest.TestCase):
         self.assertEqual(len(self.store.recent(self.users['analyst'])), 1)
         self.assertFalse(worker.tick())
 
+    def test_terminal_checkpoint_failure_retries_persistence_before_new_claim(self):
+        first = self.add('A')
+        investigator = SimpleNamespace(run=Mock(side_effect=RuntimeError('FIXTURE-FAILURE')))
+        worker = JobWorker(self.queue, investigator)
+        original_checkpoint = self.store.checkpoint
+        failed_once = False
+
+        def checkpoint_once_fails(result):
+            nonlocal failed_once
+            if result['run_id'] == first['run_id'] and result['state'] == 'failed' and not failed_once:
+                failed_once = True
+                raise sqlite3.OperationalError('temporary checkpoint failure')
+            return original_checkpoint(result)
+
+        self.store.checkpoint = checkpoint_once_fails
+        with self.assertRaises(sqlite3.OperationalError):
+            worker.tick()
+        self.assertEqual(self.queue.get(self.users['analyst'], first['run_id'])['state'], 'running')
+        self.assertEqual(investigator.run.call_count, 1)
+
+        # The next tick persists the already-computed failure before claiming work.
+        self.assertFalse(worker.tick())
+        self.assertEqual(self.queue.get(self.users['analyst'], first['run_id'])['state'], 'failed')
+        self.assertIsNone(worker.pending_checkpoint)
+        self.assertEqual(investigator.run.call_count, 1)
+
+        second = self.add('B')
+        self.assertEqual(self.queue.claim()[2]['run_id'], second['run_id'])
+
     def test_background_worker_failure_is_sanitized_and_not_retried(self):
         first = self.add()
         worker = JobWorker(self.queue, SimpleNamespace(run=Mock(side_effect=RuntimeError('DO-NOT-EXPOSE'))), enabled=True)

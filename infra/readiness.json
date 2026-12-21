@@ -15,8 +15,8 @@
         "P12",
         "P13"
       ],
-      "local_progress": "Local authenticated research API, histories, solver, document Q&A and bounded investigation endpoints are implemented.",
-      "remaining": "Operational case/outcome services, durable jobs and reviewed deployed API acceptance remain outstanding.",
+      "local_progress": "Local authenticated research API, histories, solver, document Q&A, owner-scoped research cases/outcomes and bounded SQLite-backed investigation jobs are implemented. PR #90 adds single-host database ownership with primary-only startup recovery and worker lifecycle; hosted verification is recorded in docs/RELEASE_READINESS.md.",
+      "remaining": "Airline operational case/outcome integration, externally managed job orchestration and independently reviewed deployed API acceptance remain outstanding.",
       "acceptance": "Integrated deployed APIs pass success, failure and authorization tests.",
       "production_accepted": false,
       "evidence": [
@@ -379,7 +379,7 @@
         },
         {
           "path": "docs/BACKGROUND_INVESTIGATIONS.md",
-          "sha256": "e3ae41a1700ee72bc724e2fb523fd2e26429b673cfd3cb4719dee7ffa4d37671"
+          "sha256": "058cde8579a1391611c21fa357b6f8ff68faaa15e8b642fee9cd7e43747fe8bc"
         },
         {
           "path": "docs/reports/Background_Investigations.json",
@@ -458,7 +458,7 @@
       "evidence": [
         {
           "path": "docs/GATE_OPTIMIZATION.md",
-          "sha256": "b6b243a273630a58fb934f7c955af57ccd796f8eced88247830781de171c47d2"
+          "sha256": "248e7091d69e75c6aaafd8e586cdf2227de3cedf5807ab1fe66eb8ae123dc4cb"
         },
         {
           "path": "docs/reports/Gate_Optimization_Demo.json",

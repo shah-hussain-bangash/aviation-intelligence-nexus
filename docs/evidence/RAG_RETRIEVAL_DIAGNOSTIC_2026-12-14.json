@@ -1,0 +1,70 @@
+{
+  "format": "ain-rag-retrieval-diagnostic-evidence-v1",
+  "checked_at": "2026-12-14",
+  "candidate_source_revision": {
+    "repository": "shah-hussain-bangash/aviation-intelligence-nexus",
+    "branch": "portfolio/flagship-overhaul",
+    "head": "3bb7c3a5e2c80368dcfa1c448bdbd5d047c834a7",
+    "verification_note": "The six RAG implementation/suite files listed below matched this candidate head by Git blob SHA-1. The six indexed source documents matched the listed SHA-256 values; the private diagnostic snapshot used the candidate branch's version of the one source document that differed from the local checkout."
+  },
+  "verification": {
+    "command": "python -m rag.index; python -m rag.retrieval_diagnostics --output .local/retrieval-pr86-20261214.json",
+    "execution": "Private isolated Windows snapshot; local Ollama embeddings; retrieval-only, generation disabled",
+    "embedding_model": "embeddinggemma:300m",
+    "embedding_model_digest": "85462619ee721b466c5927d109d4cb765861907d5417b9109caebc4e614679f1",
+    "suite_sha256": "2c1ecd454f8011d18613a6d41690cb4ef9a3413eb2dfaa5cc2ad3a14c28b7eba",
+    "cases": 24,
+    "answerable_cases": 18,
+    "out_of_corpus_cases": 6,
+    "unavailable_cases": 0
+  },
+  "evaluated_files_git_blob_sha1": {
+    "rag/index.py": "c7fd06d9185995bbc243c286611d4771ef0dbbed",
+    "rag/service.py": "2cc23cccb0db277eb0a7bf1258ae6370f6c0622b",
+    "rag/ollama.py": "74478680bbacb8fa3957c252d198aaf4df370db4",
+    "rag/retrieval_diagnostics.py": "96e701b9c2598baa1252360fcfa3d9f3c01c8ef1",
+    "rag/retrieval_cases.json": "baf9028260505e2bc8e695a75070c79e1f20b556",
+    "services/api/paths.py": "b34d5afc3d334d735e77dfc33ddfd803afc3875f"
+  },
+  "indexed_source_sha256": {
+    "docs/DELAY_V2.md": "041b2a80488b117836f42516bb607dd099a4fd3ef27cf63aa61a5d4636d94826",
+    "docs/DELAY_BASELINE.md": "2f1e64baf6f3207c3b7f1ed4b172e6d620dceecbbb5a13afb7f4a6806bb84114",
+    "docs/DATA_INGESTION.md": "c272f28d0332af5b725ea7f0fc0033bd041f06839cbfdc90ffadcb32d2c2a567",
+    "docs/MODEL_DATASET.md": "926646ad3804824c1b7c4fa8835700b471233d8ec390c9d7543969977156e084",
+    "docs/GATE_OPTIMIZATION.md": "248e7091d69e75c6aaafd8e586cdf2227de3cedf5807ab1fe66eb8ae123dc4cb",
+    "docs/LOCAL_IDENTITY.md": "6d0ee880a54ed96865e06a23bd784ab8935ad780cfd11cabcb2220ef4d14a0f7"
+  },
+  "methods": {
+    "hybrid": "Unchanged production retrieval path: dense cosine plus TF-IDF weighted 65/35, existing lexical and semantic gates, top three.",
+    "lexical_baseline": "Same TF-IDF vectors, lexical gate 0.035, top three, no semantic gate; diagnostic baseline, not threshold matched."
+  },
+  "metrics": {
+    "hybrid": {
+      "target_hits_at_3": 17,
+      "evaluated_gold_targets": 18,
+      "target_recall_at_3": 0.9444444444444444,
+      "mean_target_reciprocal_rank_at_3": 0.7314814814814814,
+      "all_targets_found_cases": 17,
+      "out_of_corpus_abstentions": 3,
+      "out_of_corpus_false_retrievals": 3
+    },
+    "lexical_baseline": {
+      "target_hits_at_3": 17,
+      "evaluated_gold_targets": 18,
+      "target_recall_at_3": 0.9444444444444444,
+      "mean_target_reciprocal_rank_at_3": 0.7962962962962963,
+      "all_targets_found_cases": 17,
+      "out_of_corpus_abstentions": 2,
+      "out_of_corpus_false_retrievals": 4
+    }
+  },
+  "interpretation": "On this development suite, hybrid and lexical retrieval tied on target recall; lexical ranked gold targets better on average, while hybrid abstained on one more out-of-corpus case. Neither method dominates. No threshold or ranking change was made.",
+  "limitations": [
+    "The 24-case suite and gold labels are maintainer-authored development material, not independent or held-out evaluation.",
+    "Retrieval target matches do not establish semantic correctness, answer completeness, citation quality, or user usefulness.",
+    "Generation, semantic review, live application/browser acceptance, and human review were not part of this run.",
+    "The suite covers six project documents and is not representative airline question answering.",
+    "This is not a security evaluation or production qualification; production_ready remains false."
+  ],
+  "private_report": "The full diagnostic report and per-case details remain in ignored local storage and are not published."
+}
